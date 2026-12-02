@@ -2,11 +2,13 @@
 
 [简体中文](README.zh-CN.md) · [Releases](https://github.com/Flapflops3/Self-Coverflow/releases)
 
-A white **Cover Flow desktop widget for Apple Music** on Windows and macOS. Flip through the albums in your local Music library, find a record by its artwork, and double-click to play it in Music. Pin the shelf above your workspace or stretch it across a second monitor.
+Self Coverflow is a white **Cover Flow desktop album widget**. On Windows and macOS, flip through your Apple Music library and double-click a cover to play the album. Pin the shelf above your workspace or stretch it across a second monitor. The **Linux preview** builds a shelf from albums you play in a local MPRIS player such as VLC.
+
+**Beta 7 · Mini shelf.** Dock Classic at the bottom of your desktop and pull the top handle down. The frame meets the cover and folds into a compact player. Slide it along the bottom edge, tap the rail for lyrics where supported, or pull the three dots up to restore Classic.
 
 ![English Self Coverflow showing nine demo album jackets with Tidal Forms centered](docs/images/shelf-en.png)
 
-## Local music sources (test branch)
+## Local music sources
 
 With multiple supported players running, use the player button beside the pin to see the running apps and switch control. Your selection is remembered. For the three new sources, play a track in the desktop app first. The shelf follows the current album and keeps up to 16 album covers per source in memory for this session. The transport buttons control that player’s queue when it exposes the corresponding commands. Personal cloud libraries, starting a previously heard album and synchronized lyrics are available only through the Apple Music integration in this build.
 
@@ -14,30 +16,33 @@ Windows uses the player's system media controls. If KuGou is missing, enable sys
 
 ## Linux preview
 
-[Download the Linux preview for Debian and Ubuntu (English and Simplified Chinese)](https://github.com/Flapflops3/Self-Coverflow/releases/tag/v1.0.0-beta.6-linux.1)
+[Download the Linux preview for Debian and Ubuntu (English and Simplified Chinese)](https://github.com/Flapflops3/Self-Coverflow/releases/tag/v1.0.0-beta.7)
 
-On a Debian-family desktop with GTK 3 and WebKitGTK 4.1, install the English or Chinese package from the directory containing it, for example `sudo apt install ./self-coverflow-en_1.0.0~beta6-1_all.deb`. Launch **Self Coverflow** from the applications menu and start playback in an MPRIS player such as VLC. Each player has its own shelf of up to 16 recently heard albums. Search those covers, switch between running players, and control their queues. Repeat modes follow the player's queue and track settings. The pin depends on the window manager. Cloud library import and synchronized lyrics are unavailable in the Linux preview.
+On a Debian-family desktop with GTK 3 and WebKitGTK 4.1, install the English or Chinese package from the directory containing it, for example `sudo apt install ./Self-Coverflow-Linux-en.deb`. Launch **Self Coverflow** from the applications menu and start playback in an MPRIS player such as VLC. Each player has its own shelf of up to 16 recently heard albums. Search those covers, switch between running players, and control their queues. Repeat modes follow the player's queue and track settings. The pin depends on the window manager. Cloud library import and synchronized lyrics are unavailable in the Linux preview.
 
 To build both editions from this branch, install `dpkg`, `python3-gi` and `gir1.2-gdkpixbuf-2.0`, then run `/usr/bin/python3 linux/build.py`. The packages are written to `dist/`. With the packages installed, the playback test uses VLC, FFmpeg, D-Bus and Xvfb: run `GDK_BACKEND=x11 dbus-run-session -- xvfb-run -a /usr/bin/python3 linux/test_playback.py en` and repeat with `zh`.
 
-## Download (stable Beta 5)
+## Download (Beta 7)
 
 Choose your system and language. English and Simplified Chinese are separate applications.
 
 | System | English | 简体中文 |
 | --- | --- | --- |
-| Windows x64 | [Download for Windows · EN](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.5/Self-Coverflow-Windows-x64-en-Setup.exe) | [下载 Windows 中文版](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.5/Self-Coverflow-Windows-x64-zh-Setup.exe) |
-| macOS 13+ · Apple silicon and Intel | [Download for Mac · EN](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.5/Self-Coverflow-macOS-universal-en.pkg) | [下载 Mac 中文版](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.5/Self-Coverflow-macOS-universal-zh.pkg) |
+| Windows x64 | [Download for Windows · EN](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.7/Self-Coverflow-Windows-x64-en-Setup.exe) | [下载 Windows 中文版](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.7/Self-Coverflow-Windows-x64-zh-Setup.exe) |
+| macOS 13+ · Apple silicon and Intel | [Download for Mac · EN](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.7/Self-Coverflow-macOS-universal-en.pkg) | [下载 Mac 中文版](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.7/Self-Coverflow-macOS-universal-zh.pkg) |
+| Debian / Ubuntu · **Linux preview** | [Linux preview · EN (.deb)](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.7/Self-Coverflow-Linux-en.deb) | [Linux 中文预览版 (.deb)](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.7/Self-Coverflow-Linux-zh.deb) |
 
 **Windows 10 22H2 / Windows 11 (x64).** Run the downloaded `Setup.exe`. The wizard checks Apple Music and WebView2, opens the Microsoft Store if you need Music, and installs Microsoft's WebView2 Runtime if missing. You can choose a desktop shortcut and start-with-Music option. Open the installed edition from the Start menu. This beta installer is unsigned.
 
 **Mac.** Open the downloaded `.pkg` and follow the system Installer. Launch the app from Applications, then allow it to control Music. Review permissions in System Settings → Privacy & Security → Automation. The beta package is unsigned, the app is ad-hoc signed, and Apple has not notarized it. [Apple’s guide to opening a trusted app](https://support.apple.com/guide/mac-help/mh40616/mac)
 
+**Linux preview.** In the download folder, run `sudo apt install ./Self-Coverflow-Linux-en.deb` for the English edition. Open Self Coverflow and play a track in VLC to see its cover. The preview supports playback controls and recently played albums. Apple Music cloud library sync and synchronized lyrics are unavailable.
+
 ![Windows installation wizard with original record sleeves and English setup guidance](docs/images/setup-en.png)
 
-**First playback check.** Open Music, sign in and confirm you can play a track directly. In Self Coverflow, choose All Albums, double-click a record, and check the current song beneath the playback controls. Use **••• → Refresh library** after your first sync.
+**First Apple Music playback check (Windows and macOS).** Open Music, sign in and confirm you can play a track directly. In Self Coverflow, choose All Albums, double-click a record, and check the current song beneath the playback controls. Use **••• → Refresh library** after your first sync.
 
-## Browse and play
+## Browse and play on Windows and macOS
 
 ![Search for Solar Hours, press Enter and watch its cover move to the center](docs/images/search.gif)
 
