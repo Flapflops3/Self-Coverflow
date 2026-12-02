@@ -2,7 +2,7 @@
 
 [简体中文](README.zh-CN.md) · [Releases](https://github.com/Flapflops3/Self-Coverflow/releases)
 
-A white **Cover Flow desktop widget for Apple Music** on Windows and macOS. Flip through the albums in your local Music library, find a record by its artwork, and double-click to play it in Music. Pin the shelf above your workspace or stretch it across a second monitor.
+Self Coverflow is a white **Cover Flow desktop album widget**. On Windows and macOS, flip through your Apple Music library and double-click a cover to play the album. Pin the shelf above your workspace or stretch it across a second monitor. The **Linux preview** builds a shelf from albums you play in a local MPRIS player such as VLC.
 
 ![English Self Coverflow showing nine demo album jackets with Tidal Forms centered](docs/images/shelf-en.png)
 
@@ -14,16 +14,19 @@ Choose your system and language. English and Simplified Chinese are separate app
 | --- | --- | --- |
 | Windows x64 | [Download for Windows · EN](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.5/Self-Coverflow-Windows-x64-en-Setup.exe) | [下载 Windows 中文版](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.5/Self-Coverflow-Windows-x64-zh-Setup.exe) |
 | macOS 13+ · Apple silicon and Intel | [Download for Mac · EN](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.5/Self-Coverflow-macOS-universal-en.pkg) | [下载 Mac 中文版](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.5/Self-Coverflow-macOS-universal-zh.pkg) |
+| Debian / Ubuntu · **Linux preview** | [Linux preview · EN (.deb)](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.6-linux.1/Self-Coverflow-Linux-en.deb) | [Linux 中文预览版 (.deb)](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.6-linux.1/Self-Coverflow-Linux-zh.deb) |
 
 **Windows 10 22H2 / Windows 11 (x64).** Run the downloaded `Setup.exe`. The wizard checks Apple Music and WebView2, opens the Microsoft Store if you need Music, and installs Microsoft's WebView2 Runtime if missing. You can choose a desktop shortcut and start-with-Music option. Open the installed edition from the Start menu. This beta installer is unsigned.
 
 **Mac.** Open the downloaded `.pkg` and follow the system Installer. Launch the app from Applications, then allow it to control Music. Review permissions in System Settings → Privacy & Security → Automation. The beta package is unsigned, the app is ad-hoc signed, and Apple has not notarized it. [Apple’s guide to opening a trusted app](https://support.apple.com/guide/mac-help/mh40616/mac)
 
+**Linux preview.** In the download folder, run `sudo apt install ./Self-Coverflow-Linux-en.deb` for the English edition. Open Self Coverflow and play a track in VLC to see its cover. The preview supports playback controls and recently played albums. Apple Music cloud library sync and synchronized lyrics are unavailable.
+
 ![Windows installation wizard with original record sleeves and English setup guidance](docs/images/setup-en.png)
 
-**First playback check.** Open Music, sign in and confirm you can play a track directly. In Self Coverflow, choose All Albums, double-click a record, and check the current song beneath the playback controls. Use **••• → Refresh library** after your first sync.
+**First Apple Music playback check (Windows and macOS).** Open Music, sign in and confirm you can play a track directly. In Self Coverflow, choose All Albums, double-click a record, and check the current song beneath the playback controls. Use **••• → Refresh library** after your first sync.
 
-## Browse and play
+## Browse and play on Windows and macOS
 
 ![Search for Solar Hours, press Enter and watch its cover move to the center](docs/images/search.gif)
 
