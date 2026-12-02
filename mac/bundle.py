@@ -10,7 +10,7 @@ ui = res / "ui"
 info = {
     "CFBundleExecutable": "CoverShelf", "CFBundleName": name, "CFBundleDisplayName": name,
     "CFBundleIdentifier": "io.github.flapflops3.selfcoverflow." + lang,
-    "CFBundlePackageType": "APPL", "CFBundleVersion": "6", "CFBundleShortVersionString": "1.0.0",
+    "CFBundlePackageType": "APPL", "CFBundleVersion": "7", "CFBundleShortVersionString": "1.0.0",
     "LSMinimumSystemVersion": "13.0", "LSUIElement": True, "ShelfLanguage": lang, "CFBundleIconFile": "Icon.icns",
     "CFBundleDevelopmentRegion": "en" if lang == "en" else "zh_CN",
     "NSHighResolutionCapable": True,
@@ -23,6 +23,8 @@ html = html.replace('<script defer src="strings.js">', '<script defer src="bridg
 (ui / "index.html").write_text(html)
 js = ui / "shelf.js"
 js.write_text(js.read_text().replace("https://art.local/", "shelf://art/"))
+compact = ui / "compact.js"
+compact.write_text(compact.read_text().replace("https://art.local/", "shelf://art/"))
 # WKWebView does not consistently allow fetch() on custom schemes across supported OS versions.
 audio = ui / "drive-sound.js"
 src = audio.read_text()

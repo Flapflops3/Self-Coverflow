@@ -3,6 +3,12 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https://art.local data:; connect-src https://shelf.local/disc-drive.wav; object-src 'none'; base-uri 'none'">
 <title>Self Coverflow</title><link rel="stylesheet" href="shelf.css"><script defer src="strings.js"></script><script defer src="drive-sound.js"></script><script defer src="shelf.js"></script></head>
 <body><main>
+<script defer src="compact.js"></script>
+<div id="foldSurface" aria-hidden="true"></div>
+<div id="miniSleeve" hidden><span aria-hidden="true">♪</span><img alt="" draggable="false" hidden></div>
+<section id="miniLyrics" aria-label="Lyrics" hidden><div id="miniLines"></div></section>
+<div id="miniRail" hidden></div>
+<button type="button" id="sizeHandle" aria-label="Change shelf width"><span></span><span></span><span></span></button>
 <header id="grip" title="Drag to move Self Coverflow"><button id="filter" title="Switch between favorites and all albums">Favorites <span aria-hidden="true">⌄</span></button><div id="lookup">
 <form id="searchForm" role="search" autocomplete="off">
 <button type="button" id="searchToggle" aria-label="Search albums" title="Search albums" aria-expanded="false" aria-controls="albumQuery"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.1"/><path d="m12.3 12.3 3.9 3.9"/></svg></button>

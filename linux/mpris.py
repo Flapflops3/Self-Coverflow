@@ -53,6 +53,7 @@ def describe(proxy):
     return dict(available=True, title=meta.get('xesam:title', ''),
                 album=meta.get('xesam:album', ''), artist=', '.join(meta.get('xesam:artist', [])),
                 albumArtist=', '.join(meta.get('xesam:albumArtist', [])),
+                lyrics=meta.get('xesam:asText', ''),
                 artwork=artwork(meta.get('mpris:artUrl', '')), playing=status == 'Playing',
                 paused=status == 'Paused', canPlay=control and prop('CanPlay', False),
                 canPause=control and prop('CanPause', False), canNext=control and prop('CanGoNext', False),

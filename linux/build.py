@@ -10,7 +10,7 @@ gi.require_version('GdkPixbuf', '2.0')
 from gi.repository import GdkPixbuf
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = '1.0.0~beta6-1'
+VERSION = '1.0.0~beta7-1'
 
 
 def build(stage, lang):
@@ -23,7 +23,7 @@ def build(stage, lang):
     (resources / 'edition').write_text(lang)
     app = ROOT / 'app'
     localized = ROOT / 'locales/en' if lang == 'en' else app
-    for name in ('shelf.css', 'shelf.js'):
+    for name in ('shelf.css', 'shelf.js', 'compact.js'):
         shutil.copyfile(app / name, ui / name)
     shutil.copyfile(localized / 'strings.js', ui / 'strings.js')
     shutil.copyfile(ROOT / 'mac/bridge.js', ui / 'bridge.js')
@@ -48,7 +48,7 @@ def build(stage, lang):
     control.parent.mkdir()
     control.write_text(f'Package: {package}\nVersion: {VERSION}\nArchitecture: all\n'
                        'Maintainer: Flapflops3\nSection: sound\nPriority: optional\n'
-                       'Depends: python3 (>= 3.9), python3-gi, gir1.2-gtk-3.0, gir1.2-webkit2-4.1 (>= 2.40)\n'
+                       'Depends: python3 (>= 3.9), python3-gi, python3-gi-cairo, gir1.2-gtk-3.0, gir1.2-webkit2-4.1 (>= 2.40)\n'
                        'Homepage: https://github.com/Flapflops3/Self-Coverflow\n'
                        f'Description: Cover Flow desktop shelf for MPRIS music players ({lang})\n')
     output = ROOT / 'dist' / f'{package}_{VERSION}_all.deb'

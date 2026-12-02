@@ -46,7 +46,7 @@ final class Resources: NSObject, WKURLSchemeHandler {
             task.didReceive(URLResponse(url:url,mimeType:mime,expectedContentLength:data.count,textEncodingName:nil))
             task.didReceive(data); task.didFinish()
         }
-        if url.host=="ui", ["index.html","bridge.js","shelf.js","shelf.css","strings.js","drive-sound.js","disc-drive.wav"].contains(name),
+        if url.host=="ui", ["index.html","bridge.js","shelf.js","compact.js","shelf.css","strings.js","drive-sound.js","disc-drive.wav"].contains(name),
            let data=try? Data(contentsOf:Music.resources.appendingPathComponent("ui").appendingPathComponent(name)) {
             let types=["html":"text/html","js":"application/javascript","css":"text/css","wav":"audio/wav"]
             deliver(data,types[url.pathExtension] ?? "application/octet-stream");return

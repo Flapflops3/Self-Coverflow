@@ -12,9 +12,9 @@
 [Setup]
 AppId=io.github.flapflops3.selfcoverflow.{#Edition}
 AppName=Self Coverflow
-AppVersion=1.0.0-beta.6-preview.3
-VersionInfoVersion=1.0.0.6
-AppVerName=Self Coverflow 1.0 Beta 6 Preview · {#EditionName}
+AppVersion=1.0.0-beta.7
+VersionInfoVersion=1.0.0.7
+AppVerName=Self Coverflow 1.0 Beta 7 · {#EditionName}
 AppPublisher=Flapflops3
 AppPublisherURL=https://github.com/Flapflops3/Self-Coverflow
 AppSupportURL=https://github.com/Flapflops3/Self-Coverflow/issues

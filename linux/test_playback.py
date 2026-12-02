@@ -8,7 +8,7 @@ import time
 from pathlib import Path
 
 lang = sys.argv[1]
-installed = Path('/usr/share/self-coverflow-' + lang)
+installed = Path(os.environ.get('SHELF_TEST_PACKAGE', '/usr/share/self-coverflow-' + lang))
 sys.path.insert(0, str(installed))
 from shelf import Shelf, GLib
 
@@ -85,8 +85,23 @@ with tempfile.TemporaryDirectory() as folder:
             click('pin')
             displayed("$('pin').getAttribute('aria-pressed') === 'true'", 'pin state')
             for mode in ('half', 'wide', 'classic'):
-                js(f"document.querySelector('[data-size={mode}]').click(); true")
+                click('sizeHandle')
                 displayed(f"document.body.dataset.mode === '{mode}' && innerHeight === 306", 'width ' + mode)
+            area = shelf.window.get_display().get_monitor_at_window(shelf.window.get_window()).get_workarea()
+            shelf.window.move(area.x + 20, area.y + area.height - shelf.window.get_size().height)
+            until(lambda: shelf.bottom_dock, 'bottom dock')
+            js("sizeHandle.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowDown'})); true")
+            displayed("document.querySelector('main.mini') && !$('miniSleeve').hidden && $('miniSleeve').querySelector('img').naturalWidth", 'fold to playing sleeve')
+            displayed("Math.abs($('miniRail').getBoundingClientRect().bottom-innerHeight)<2", 'rail touches desktop bottom')
+            start_x = shelf.window.get_position()[0]
+            shelf.message('miniDrag:start')
+            shelf.message('miniDrag:1000')
+            shelf.message('miniDrag:end')
+            until(lambda: shelf.window.get_position()[0] > start_x and shelf.bottom_dock, 'slide along bottom edge')
+            click('miniRail')
+            displayed("!$('miniLyrics').hidden && $('miniLyrics').offsetHeight>80 && $('miniLyrics').offsetWidth===$('miniRail').offsetWidth", 'equal-width drawer')
+            click('sizeHandle')
+            displayed("!document.querySelector('main.folding') && $('miniLyrics').hidden", 'return to Classic')
             click('searchToggle')
             js("query.value='Album 2'; query.dispatchEvent(new Event('input')); query.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true})); true")
             displayed("$('album').textContent === 'Album 2'", 'search history')

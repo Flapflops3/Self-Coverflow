@@ -1,14 +1,17 @@
 #!/usr/bin/python3
 import json
+import math
 import os
 import sys
 from pathlib import Path
 from collections import Counter
 
 import gi
+import cairo
 gi.require_version('Gtk', '3.0')
+gi.require_version('Gdk', '3.0')
 gi.require_version('WebKit2', '4.1')
-from gi.repository import GLib, Gtk, WebKit2
+from gi.repository import Gdk, GLib, Gtk, WebKit2
 
 from mpris import Players, describe
 
@@ -26,6 +29,17 @@ class Shelf:
             self.prefs = {}
         self.window = Gtk.Window(title='Self Coverflow' if language == 'en' else '唱片架')
         self.window.set_decorated(False)
+        visual = self.window.get_screen().get_rgba_visual()
+        if visual:
+            self.window.set_visual(visual)
+        style = Gtk.CssProvider()
+        style.load_from_data(b'window { background-color: transparent; }')
+        self.window.get_style_context().add_provider(style, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
+        self.bottom_dock = None
+        self.mini_mode = False
+        self.mini_slide = None
+        self.restored_input_size = None
+        self.window.connect('configure-event', self.configure)
         self.window.set_default_size(472, 306)
         self.window.set_keep_above(bool(self.prefs.get('pin')))
         self.window.connect('destroy', lambda *_: Gtk.main_quit() if Gtk.main_level() else None)
@@ -39,6 +53,7 @@ class Shelf:
             base_cache_directory=str(Path(GLib.get_user_cache_dir()) / edition_dir))
         context = WebKit2.WebContext.new_with_website_data_manager(data)
         self.web = WebKit2.WebView(web_context=context, user_content_manager=manager)
+        self.web.set_background_color(Gdk.RGBA(0, 0, 0, 0))
         self.window.add(self.web)
         self.ready = False
         self.source = None
@@ -65,6 +80,7 @@ class Shelf:
             self.ready = True
             self.sync()
             self.emit('size', mode=self.mode)
+            self.configure()
             self.emit('pin', pinned=bool(self.prefs.get('pin')))
 
     def emit(self, kind, **fields):
@@ -120,9 +136,67 @@ class Shelf:
         self.window.resize(width, 306)
         self.emit('size', mode=self.mode)
 
+    def configure(self, *_):
+        if not self.ready or not self.window.get_window():
+            return False
+        if self.restored_input_size is not None and self.restored_input_size != tuple(self.window.get_size()):
+            self.restore_input()
+        area = self.window.get_display().get_monitor_at_window(self.window.get_window()).get_workarea()
+        _, y = self.window.get_position()
+        bottom = abs(y + self.window.get_size().height - area.y - area.height) <= 2
+        if self.bottom_dock != bottom:
+            self.bottom_dock = bottom
+            self.emit('dock', bottom=bottom)
+        return False
+
+    def restore_input(self):
+        self.restored_input_size = tuple(self.window.get_size())
+        region = cairo.Region(cairo.RectangleInt(0, 0, *self.restored_input_size))
+        self.window.get_window().input_shape_combine_region(region, 0, 0)
+
+    def shape(self, encoded):
+        window = self.window.get_window()
+        if not encoded:
+            window.shape_combine_region(None, 0, 0)
+            self.restore_input()
+            return
+        self.restored_input_size = None
+        region = cairo.Region()
+        w, h = self.window.get_size()
+        for block in encoded.split(';')[:4]:
+            x, y, width, height, radius = (int(n) / 10000 for n in block.split(','))
+            x, y, width, height = round(x*w), round(y*h), round(width*w), round(height*h)
+            radius = min(round(radius*h), width//2, height//2)
+            if width < 1 or height < 1:
+                continue
+            if height > 2*radius:
+                region.union(cairo.RectangleInt(x, y+radius, width, height-2*radius))
+            for row in range(radius):
+                inset = round(radius-math.sqrt(radius**2-(radius-row-.5)**2))
+                for edge in (y+row, y+height-row-1):
+                    region.union(cairo.RectangleInt(x+inset, edge, width-2*inset, 1))
+        window.shape_combine_region(region, 0, 0)
+        window.input_shape_combine_region(region, 0, 0)
+
     def message(self, raw):
         cmd, _, arg = raw.partition(':')
-        if cmd == 'source' and arg in self.players.proxies:
+        if cmd == 'shape':
+            self.shape(arg)
+        elif cmd == 'miniMode':
+            self.mini_mode = arg == 'on'
+            self.mini_slide = None
+        elif cmd == 'miniDrag' and self.mini_mode:
+            if arg == 'start':
+                area = self.window.get_display().get_monitor_at_window(self.window.get_window()).get_workarea()
+                self.mini_slide = (self.window.get_position()[0], area)
+            elif arg == 'end':
+                self.mini_slide = None
+            elif self.mini_slide and arg.lstrip('-').isdigit():
+                start, area = self.mini_slide
+                width, height = self.window.get_size()
+                x = max(area.x, min(area.x + area.width - width, start + round(int(arg) * width / 10000)))
+                self.window.move(x, area.y + area.height - height)
+        elif cmd == 'source' and arg in self.players.proxies:
             self.save('source', arg)
             self.sync()
         elif cmd == 'pin':
@@ -135,7 +209,7 @@ class Shelf:
             self.save('size', self.mode)
         elif cmd == 'close':
             self.window.destroy()
-        elif cmd == 'dragStart':
+        elif cmd == 'dragStart' and not self.mini_mode:
             pointer = self.window.get_display().get_default_seat().get_pointer()
             _, x, y = pointer.get_position()
             self.window.begin_move_drag(1, x, y, Gtk.get_current_event_time())

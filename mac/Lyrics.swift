@@ -8,6 +8,13 @@ final class LyricPanel: NSObject, NSTextViewDelegate {
     private var track=""
     private var times=[(Double,NSRange)]()
     private var highlighted:NSRange?
+    var publish:(([String],Int,String)->Void)?
+    private var sheetRows=[(Double?,String)]()
+    private var selectedRow = -1
+    private var sheetRevision=0
+    func seekRow(_ index:Int,key:String){
+        if key==String(sheetRevision),sheetRows.indices.contains(index),let t=sheetRows[index].0 {seek?(t,track)}
+    }
     init(title:String) {
         super.init()
         panel.title=title;panel.isReleasedWhenClosed=false;panel.hidesOnDeactivate=false
@@ -32,6 +39,8 @@ final class LyricPanel: NSObject, NSTextViewDelegate {
         }
         if lyrics.trimmingCharacters(in:.whitespacesAndNewlines).isEmpty { rows=[(nil,fallback)] }
         if rows.allSatisfy({$0.0 != nil || $0.1.isEmpty}) {rows.sort {($0.0 ?? -1)<($1.0 ?? -1)}}
+        sheetRows=rows;selectedRow = -1;sheetRevision+=1
+        publish?(rows.map{$0.1},-1,String(sheetRevision))
         for (time,label) in rows {
             let start=out.length
             out.append(NSAttributedString(string:label+"\n",attributes:[.font:NSFont.systemFont(ofSize:17,weight:.medium),.foregroundColor:NSColor.labelColor]))
@@ -40,6 +49,9 @@ final class LyricPanel: NSObject, NSTextViewDelegate {
         text.textStorage?.setAttributedString(out)
     }
     func position(_ pos:Double) {
+        if let publish,let row=sheetRows.lastIndex(where:{entry in entry.0.map{$0<=pos} ?? false}),row != selectedRow {
+            selectedRow=row;publish(sheetRows.map{$0.1},row,String(sheetRevision))
+        }
         guard let current=times.last(where:{$0.0<=pos})?.1,current != highlighted else{return}
         if let highlighted {text.textStorage?.removeAttribute(.backgroundColor,range:highlighted)}
         text.textStorage?.addAttribute(.backgroundColor,value:NSColor.selectedTextBackgroundColor,range:current)

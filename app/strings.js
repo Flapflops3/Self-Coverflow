@@ -1,4 +1,8 @@
 const ui = Object.freeze({
+  "handleWidth":"点击切换宽度，在经典宽度向下拖动可折叠",
+  "handleMini":"向上拖动回到经典唱片架",
+  "railLyrics":"下拉展开歌词，上拉收起",
+  "noLyrics":"当前歌曲暂无可用歌词",
   "players": {"apple":"Apple Music","spotify":"Spotify","qq":"QQ 音乐","kugou":"酷狗音乐"},
   "noPlayers": "未检测到支持的播放器",
   "localReplay": "请在音乐软件中选择这张专辑播放。",

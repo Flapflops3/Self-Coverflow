@@ -1,4 +1,8 @@
 const ui = Object.freeze({
+  "handleWidth":"Click to change width. Drag down from Classic to fold the shelf.",
+  "handleMini":"Drag up to return to Classic",
+  "railLyrics":"Drag down to show lyrics or up to close",
+  "noLyrics":"No lyrics available for this track",
   "players": {"apple":"Apple Music","spotify":"Spotify","qq":"QQ Music","kugou":"KuGou Music"},
   "noPlayers": "No supported player found",
   "localReplay": "Select this album in the music player to play it.",

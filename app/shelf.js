@@ -76,8 +76,9 @@ function updateAlbumTransport() {
   repeatButton.title = label;
   repeatButton.setAttribute('aria-label',label);
   repeatButton.disabled = transportBusy || !media.canRepeat || !!pendingPlay;
-  $('prev').disabled = transportBusy || !(media.canPrevious ?? media.canStep) || !!pendingPlay;
-  $('next').disabled = transportBusy || !(media.canNext ?? media.canStep) || !!pendingPlay;
+  const queueLocked=queue && window.compactShelf?.locksAlbums;
+  $('prev').disabled = transportBusy || queueLocked || !(media.canPrevious ?? media.canStep) || !!pendingPlay;
+  $('next').disabled = transportBusy || queueLocked || !(media.canNext ?? media.canStep) || !!pendingPlay;
 }
 function albumCommand(command) {
   transportBusy = true;
@@ -94,6 +95,30 @@ const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 let cursor=0, motion=null, frame=0;
 let wheelRest=0, wheelActive=false, wheelSpeed=0, wheelTime=0;
 let layoutDirty=true, previousCenter=null, coverSize=1, radius=4, posed=[];
+const albumHolds=new Set();
+let deferredList=null;
+let heldAnimations=[];
+function holdAlbums(owner){
+  if(!albumHolds.size){
+    heldAnimations=[arrival,...(departure?.getAnimations() ?? [])].filter(a=>a?.playState==='running');
+    for(const animation of heldAnimations)animation.pause();
+  }
+  albumHolds.add(owner);
+  cancelAnimationFrame(frame);frame=0;
+}
+function releaseAlbums(owner){
+  if(!albumHolds.delete(owner) || albumHolds.size)return;
+  for(const animation of heldAnimations)if(animation.playState==='paused')animation.play();
+  heldAnimations=[];
+  if(deferredList){
+    const {preserve,initialFocus}=deferredList;deferredList=null;
+    updateList(preserve,initialFocus);
+  }else follow();
+  if(wheelActive)settleWheel();
+  if(motion && !frame){
+    motion.last=performance.now();frame=requestAnimationFrame(paintFrame);
+  }
+}
 
 function stopRoll() {
   cancelAnimationFrame(frame);frame=0;motion=null;
@@ -117,6 +142,7 @@ function glideTo(target, rate, snap) {
   index=wrap(Math.round(target),visible.length);
 }
 function paintFrame(time) {
+  if(albumHolds.size){frame=0;return;}
   if(!motion)return;
   const m=motion;
   const ms=Math.max(0,Math.min(48,time-m.last)); m.last=time;
@@ -171,7 +197,7 @@ let pendingPlay=null, playSerial=0, pollPlay=0;
 let driveSoundEnabled=localStorage.getItem('driveSoundEnabled')!=='false';
 let searchSelection=null;
 function follow() {
-  if (searchSelection || $('lookup').classList.contains('open') || pendingPlay || browsingActive || gesture || !$('options').hidden || !playerMenu.hidden || !playingCard) return;
+  if (albumHolds.size || searchSelection || $('lookup').classList.contains('open') || pendingPlay || browsingActive || gesture || !$('options').hidden || !playerMenu.hidden || !playingCard) return;
   const target=visible.findIndex(a=>a.id===playingCard.id);
   if(target>=0)rollTo(target,true);
 }
@@ -223,6 +249,10 @@ function notice(text) {
   noticeTimer = setTimeout(status, 6500);
 }
 function updateList(preserve,initialFocus=false) {
+  if(albumHolds.size){
+    deferredList={preserve:preserve && (deferredList?.preserve ?? true),initialFocus:initialFocus || !!deferredList?.initialFocus};
+    return;
+  }
   layoutDirty=true;
   const old=visible;
   const previous = preserve && visible[index] ? visible[index].id : localStorage.getItem('selected-' + mode);
@@ -243,7 +273,7 @@ function toggleFilter() {
   localStorage.setItem('scope', mode); $('options').hidden = true; browsing(); updateList(false);
 }
 function select(i) {
-  if (!visible.length) return;
+  if (!visible.length || albumHolds.size || window.compactShelf?.locksAlbums) return;
   finishWheel();browsing();
   const target=wrap(i,visible.length);
   if(visible[target].id!==searchSelection)searchSelection=null;
@@ -345,7 +375,7 @@ matches.addEventListener('click',e=>{const row=e.target.closest('[role=option]')
 lookup.addEventListener('focusout',()=>queueMicrotask(()=>{if(!lookup.contains(document.activeElement))hideSearch();}));
 document.addEventListener('pointerdown',e=>{if(!lookup.contains(e.target))hideSearch();});
 function openSelected(selected=visible[index]) {
-  if(!selected)return;
+  if(!selected || window.compactShelf?.locksAlbums)return;
   if(source!=='apple'){
     if(selected.id!==currentAlbum()?.id){notice(ui.localReplay);return;}
     if(media.playing || !media.canPlay)return;
@@ -433,18 +463,55 @@ soundSwitch.onclick=()=>{
   else if(pendingPlay)driveSound.start();
 };
 $('pin').onclick = () => send('pin');
-for(const button of document.querySelectorAll('[data-size]'))button.onclick=()=>{
+function requestWidth(mode){
   $('options').hidden=true;
-  send('size:'+button.dataset.size+(reducedMotion.matches?':instant':''));
+  if(window.compactShelf?.leaveForWidth(mode))return;
+  send('size:'+mode+(reducedMotion.matches?':instant':''));
   browsing();
-};
-$('lyrics').onclick=()=>{$('options').hidden=true;send(reducedMotion.matches?'lyrics:instant':'lyrics');};
+}
+// Drive the Windows clip and the layout from the same set of rendered frames.
+// The browser paints the silhouette, both fades, and the controls together.
+let widthPlanId=0,widthFrameRequest=0,paintedFrame=null;
+function paintShelfFrame(left,right){
+  const root=document.documentElement.style,ratio=devicePixelRatio;
+  root.setProperty('--shelf-width',((right-left)/ratio)+'px');
+  root.setProperty('--shelf-left',(left/ratio)+'px');
+  paintedFrame={left,right};
+}
+function animateWidth(plan){
+  cancelAnimationFrame(widthFrameRequest);
+  widthPlanId=plan.id;
+  const from=paintedFrame || {left:plan.startLeft,right:plan.startRight};
+  const start=performance.now();
+  let finalFrames=0;
+  function render(now){
+    const t=Math.max(0,Math.min(1,(now-start)/plan.duration)),p=t*t*(3-2*t);
+    const left=Math.round(from.left+(plan.endLeft-from.left)*p);
+    // Opposite tie breaks preserve the midpoint of two mirrored pixel edges.
+    const right=-Math.round(-(from.right+(plan.endRight-from.right)*p));
+    paintShelfFrame(left,right);
+    // Leave the terminal rectangle on screen before restoring the native input region.
+    if(t===1)finalFrames++;
+    if(t<1 || finalFrames>=3)send('widthFrame:'+plan.id+':'+left+':'+right+':'+(finalFrames>=3?'done':'moving'));
+    if(finalFrames<3)widthFrameRequest=requestAnimationFrame(render);
+  }
+  widthFrameRequest=requestAnimationFrame(render);
+}
+const sizeButtons=Array.from(document.querySelectorAll('[data-size]'));
+for(const button of sizeButtons)button.onclick=()=>requestWidth(button.dataset.size);
+const sizeHandle=$('sizeHandle');
+function cycleWidth(){
+  const current=document.body.dataset.mode || 'classic';
+  const next=sizeButtons[(sizeButtons.findIndex(button=>button.dataset.size===current)+1)%sizeButtons.length];
+  requestWidth(next.dataset.size);
+}
+$('lyrics').onclick=()=>{$('options').hidden=true;if(!window.compactShelf?.openLyrics())send(reducedMotion.matches?'lyrics:instant':'lyrics');};
 $('close').onclick = () => send('close');
 $('refresh').onclick = () => { $('options').hidden = true; browsing(); send('reload'); };
 document.addEventListener('pointerdown',e => {if (!$('options').hidden && !e.target.closest('#options,#menu')) { $('options').hidden=true; browsing(); }});
 function scroll(e) {
   e.preventDefault();
-  if(visible.length<2)return;
+  if(visible.length<2 || albumHolds.size || window.compactShelf?.locksAlbums)return;
   searchSelection=null;
   browsing();
   const delta=Math.abs(e.deltaX)>Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
@@ -455,17 +522,19 @@ function scroll(e) {
   wheelTime=now;wheelActive=true;
   glideTo(dest+amount,26,false);
   clearTimeout(wheelRest);
-  wheelRest=setTimeout(()=>{
-    const tail=Math.max(-.65,Math.min(.65,wheelSpeed*32));
-    const target=Math.round((motion?.to??cursor)+tail);
-    finishWheel();glideTo(target,18,true);
-  },85);
+  wheelRest=setTimeout(settleWheel,85);
+}
+function settleWheel(){
+  if(albumHolds.size || !wheelActive)return;
+  const tail=Math.max(-.65,Math.min(.65,wheelSpeed*32));
+  const target=Math.round((motion?.to??cursor)+tail);
+  finishWheel();glideTo(target,18,true);
 }
 stage.addEventListener('wheel',scroll,{passive:false});
 let startY=0, direction=null, pulledCard=null;
 let startX=null, dragOrigin=0, dragTarget=0, dragSpeed=0, dragTime=0, pointerId=null;
 stage.addEventListener('pointerdown',e=>{
-  if(e.button!==0 || pointerId!==null)return;
+  if(e.button!==0 || pointerId!==null || albumHolds.size || window.compactShelf?.locksAlbums)return;
   finishWheel();gesture=true;browsing();stopRoll();index=visible.length?wrap(Math.round(cursor),visible.length):0;
   pulledCard=e.target.closest('.cover');
   pointerId=e.pointerId;startX=e.clientX;startY=e.clientY;direction=null;dragOrigin=dragTarget=cursor;dragSpeed=0;dragTime=performance.now();suppressClick=false;
@@ -522,10 +591,12 @@ stage.addEventListener('lostpointercapture',e=>{if(e.target===stage && pointerId
 window.addEventListener('blur',()=>{if(pointerId!==null)endDrag({pointerId,type:'pointercancel'});});
 $('grip').addEventListener('pointerdown',e=>{
   if(e.button!==0 || e.target.closest('button,#lookup'))return;
-  $('grip').setPointerCapture(e.pointerId);send('dragStart');
+  holdAlbums('grip');$('grip').setPointerCapture(e.pointerId);send('dragStart');
 });
 $('grip').onpointermove=e=>{if($('grip').hasPointerCapture(e.pointerId))send('drag');};
-$('grip').onlostpointercapture=()=>send(reducedMotion.matches?'dragEnd:instant':'dragEnd');
+$('grip').onlostpointercapture=()=>{
+  send(reducedMotion.matches?'dragEnd:instant':'dragEnd');releaseAlbums('grip');
+};
 document.addEventListener('keydown',e=>{
   if(e.target.closest('#lookup,#playerControl') || e.isComposing)return;
   if(e.key==='ArrowLeft' || e.key==='ArrowRight'){
@@ -590,8 +661,11 @@ window.chrome.webview.addEventListener('message',e=>{
     transportBusy=false;updateAlbumTransport();if(x.message)notice(x.message);
   }
   else if(x.type==='playFailed' && x.serial===pendingPlay?.serial)endPending(x.message);
+  else if(x.type==='widthPlan')animateWidth(x);
+  else if(x.type==='widthPlanEnd' && x.id===widthPlanId)cancelAnimationFrame(widthFrameRequest);
   else if(x.type==='viewport'){
-    document.documentElement.style.setProperty('--shelf-width',(x.fraction*100)+'vw');
+    paintShelfFrame(x.left,x.right);
+    if(x.transparentShelf)document.documentElement.classList.add('transparent-shelf');
   }else if(x.type==='size'){
     document.body.dataset.mode=x.mode;
     for(const button of document.querySelectorAll('[data-size]'))button.setAttribute('aria-pressed',String(button.dataset.size===x.mode));

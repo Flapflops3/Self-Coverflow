@@ -11,7 +11,7 @@ using System.Windows.Forms;
 using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.WinForms;
 
-internal sealed class Shelf : Form
+internal sealed partial class Shelf : Form
 {
     readonly WebView2 view=new WebView2();
     readonly JavaScriptSerializer json=new JavaScriptSerializer { MaxJsonLength=16*1024*1024 };
@@ -79,6 +79,12 @@ internal sealed class Shelf : Form
     bool reading,polling,ready,dragging;
     bool pinned;
     LyricsPane lyrics;
+    LyricsPane embeddedLyrics;
+    bool miniMode;
+    Rectangle miniSlideStart,miniSlideArea;
+    bool? lastBottomDock;
+    string silhouette="";
+    int lyricSession;
     string songTitle="";
     readonly int snapDistance;
     readonly double scale;
@@ -88,7 +94,11 @@ internal sealed class Shelf : Form
     readonly System.Windows.Forms.Timer windowTimer=new System.Windows.Forms.Timer {Interval=15};
     readonly Stopwatch windowClock=new Stopwatch();
     Rectangle motionStart,motionEnd;
+    Rectangle visibleFrame;
+    bool revealingWidth;
+    int widthSequence;
     int motionDuration;
+    int resizeEvents;
     bool settling;
     Screen verificationScreen;
     int visiblePositions,positionsOutsideMonitor;
@@ -100,6 +110,9 @@ internal sealed class Shelf : Form
     long dbStamp=-1,artStamp=-1;
     string lastMedia="";
     protected override bool ShowWithoutActivation { get { return true; } }
+    protected override CreateParams CreateParams{
+        get{var cp=base.CreateParams;const int NoRedirectionBitmap=0x00200000;cp.ExStyle|=NoRedirectionBitmap;return cp;}
+    }
     public Shelf(bool verifyUI)
     {
         verify=verifyUI;
@@ -109,7 +122,7 @@ internal sealed class Shelf : Form
         using(var g=Graphics.FromHwnd(IntPtr.Zero)) scale=g.DpiX/96.0;
         snapDistance=(int)Math.Round(14*scale);
         ClientSize=new Size((int)Math.Round(472*scale),(int)Math.Round(306*scale));
-        BackColor=Color.White; StartPosition=FormStartPosition.Manual;
+        BackColor=Color.White;StartPosition=FormStartPosition.Manual;
         if(verify)verificationScreen=Screen.AllScreens.FirstOrDefault(s=>!s.Primary) ?? Screen.PrimaryScreen;
         var screen=(verificationScreen ?? Screen.FromPoint(Cursor.Position)).WorkingArea;
         Location=new Point(screen.Right-Width-32,screen.Top+44);
@@ -135,16 +148,20 @@ internal sealed class Shelf : Form
         anchorX=Math.Max(area.Left,Math.Min(anchorX,area.Right));
         Width=ModeWidth(area);
         Location=new Point(Math.Max(area.Left,Math.Min(Left,area.Right-Width)),Math.Max(area.Top,Math.Min(Top,area.Bottom-Height)));
+        visibleFrame=Bounds;
+        Bounds=new Rectangle(area.Left,visibleFrame.Y,area.Width,visibleFrame.Height);
         RoundCorners();SizeChanged+=delegate {RoundCorners();};
         windowTimer.Tick+=delegate {TickWindow();};
         Icon=new Icon(Path.Combine(baseDir,"app","record.ico"));
         Controls.Add(view);LayoutSurface();
-        ClientSizeChanged+=delegate { LayoutSurface(); };
+        ClientSizeChanged+=delegate { resizeEvents++;LayoutSurface(); };
         browseTimer.Tick+=delegate {browseTimer.Stop();Post(new {type="idle",sequence=browseSequence});};
         Shown+=async delegate { try { await Initialize(); } catch(Exception ex) { Fail(ex); } };
         FormClosing+=delegate {
+
             Playback.Changed=null;timer.Stop();browseTimer.Stop();windowTimer.Stop(); request++;
             if(lyrics!=null)lyrics.Close();
+            EndEmbeddedLyrics();
             SavePosition();
         };
     }
@@ -158,13 +175,19 @@ internal sealed class Shelf : Form
     }
     void RoundCorners()
     {
-        using(var path=new System.Drawing.Drawing2D.GraphicsPath()) {
-            int d=Math.Min(Math.Min(Width,Height),(int)(32*scale));
-            if(d<=0)return;
-            path.AddArc(0,0,d,d,180,90);path.AddArc(Width-d,0,d,d,270,90);
-            path.AddArc(Width-d,Height-d,d,d,0,90);path.AddArc(0,Height-d,d,d,90,90);
-            path.CloseFigure();Region=new Region(path);
-        }
+        if(revealingWidth){Region=null;return;}
+        if(silhouette.Length>0){ApplySilhouette();return;}
+        var r=new Rectangle(visibleFrame.X-Left,0,visibleFrame.Width,visibleFrame.Height);
+        if(r.Width<=0 || r.Height<=0)return;
+        using(var path=RoundedPath(r,(int)(32*scale)))Region=new Region(path);
+    }
+    static System.Drawing.Drawing2D.GraphicsPath RoundedPath(Rectangle r,int diameter){
+        var path=new System.Drawing.Drawing2D.GraphicsPath();
+        if(diameter<=0){path.AddRectangle(r);return path;}
+        int d=Math.Min(Math.Min(r.Width,r.Height),Math.Max(1,diameter));
+        path.AddArc(r.Left,r.Top,d,d,180,90);path.AddArc(r.Right-d,r.Top,d,d,270,90);
+        path.AddArc(r.Right-d,r.Bottom-d,d,d,0,90);path.AddArc(r.Left,r.Bottom-d,d,d,90,90);
+        path.CloseFigure();return path;
     }
     int ModeWidth(Rectangle area)
     {
@@ -172,38 +195,112 @@ internal sealed class Shelf : Form
         if(sizeMode=="half")return area.Width/2;
         return Math.Min(area.Width,(int)Math.Round(472*scale));
     }
-    // Keep a monitor-wide rendered surface behind the visible window. Growing a
-    // WebView controller on every tick exposes its blank backing store on Windows.
     void LayoutSurface()
     {
-        int width=Math.Max(ClientSize.Width,Screen.FromRectangle(IsHandleCreated?ScreenBounds():Bounds).WorkingArea.Width);
-        view.SetBounds((ClientSize.Width-width)/2,0,width,ClientSize.Height);
-        Post(new {type="viewport",fraction=(double)ClientSize.Width/width});
+        view.Bounds=ClientRectangle;
+        PublishViewport();
     }
-    Rectangle ScreenBounds() {return Desktop.Bounds(Handle);}
+    void PublishViewport(){
+        if(ClientSize.Width>0)Post(new {type="viewport",left=visibleFrame.Left-Left,right=visibleFrame.Right-Left,transparentShelf=true});
+    }
+    Rectangle ScreenBounds() {return visibleFrame;}
+    void PlaceShelf(Rectangle next){
+        if(next==visibleFrame)return;
+        visibleFrame=next;
+        if(!revealingWidth){
+            var area=Screen.FromRectangle(next).WorkingArea;
+            Desktop.Place(Handle,new Rectangle(area.Left,next.Y,Math.Max(next.Width,area.Width),next.Height));
+            RoundCorners();PublishViewport();
+        }
+        AnnounceDock();
+        if(lyrics!=null)lyrics.SetBoundsFromShelf();
+    }
+    void AnnounceDock(){
+        if(!ready || !IsHandleCreated)return;
+        var r=ScreenBounds();var area=Screen.FromRectangle(r).WorkingArea;
+        bool bottom=Math.Abs(r.Bottom-area.Bottom)<=Math.Max(1,(int)Math.Round(scale*2));
+        if(bottom==lastBottomDock)return;
+        lastBottomDock=bottom;Post(new {type="dock",bottom});
+    }
+    void FollowLyricsFold(string shape){
+        if(lyrics==null || !lyrics.Visible)return;
+        var shelf=ScreenBounds();
+        if(shape.Length==0){lyrics.FollowFold(shelf,0,shelf.Width,null);return;}
+        var panel=shape.Split(';')[0].Split(',');
+        int y,width;
+        if(panel.Length==5 && int.TryParse(panel[1],out y) && int.TryParse(panel[2],out width))
+            using(var outline=Region.Clone()){
+                outline.Translate(Left-shelf.X,0);
+                lyrics.FollowFold(shelf,(int)Math.Round(y*shelf.Height/10000.0),(int)Math.Round(width*shelf.Width/10000.0),outline);
+            }
+    }
+    void ApplySilhouette(){
+        var region=new Region();region.MakeEmpty();
+        foreach(var block in silhouette.Split(';')){
+            var parts=block.Split(',');
+            if(parts.Length!=5)continue;
+            var n=new int[5];bool valid=true;
+            for(int i=0;i<5;i++)if(!int.TryParse(parts[i],out n[i]) || Math.Abs((long)n[i])>20000)valid=false;
+            if(!valid || n[2]<=0 || n[3]<=0)continue;
+            int width=visibleFrame.Width;
+            var rect=new Rectangle(visibleFrame.X-Left+(int)Math.Round(n[0]*width/10000.0),(int)Math.Round(n[1]*Height/10000.0),
+                Math.Max(1,(int)Math.Round(n[2]*width/10000.0)),Math.Max(1,(int)Math.Round(n[3]*Height/10000.0)));
+            using(var path=RoundedPath(rect,(int)Math.Round(n[4]*Height/5000.0)))region.Union(path);
+        }
+        Region=region;
+    }
+    LyricsPane NewLyricsPane(bool instant){
+        var pane=new LyricsPane(ScreenBounds,scale,instant);
+        pane.FormClosed+=delegate{if(lyrics==pane)lyrics=null;};
+        return pane;
+    }
+    void EndEmbeddedLyrics(){
+        if(embeddedLyrics!=null){embeddedLyrics.StopEmbedded();embeddedLyrics=null;}
+    }
     protected override void WndProc(ref Message message)
     {
         base.WndProc(ref message);
+        if(message.Msg==0x47)AnnounceDock();
         if(message.Msg==0x47 && lyrics!=null && !lyrics.IsDisposed)lyrics.SetBoundsFromShelf();
         if(verificationScreen!=null && (message.Msg==0x47 || message.Msg==0x18) && Desktop.IsWindowVisible(message.HWnd)){
             visiblePositions++;
-            if(!verificationScreen.Bounds.Contains(Desktop.Bounds(message.HWnd)))positionsOutsideMonitor++;
+            if(!visibleFrame.IsEmpty && (!verificationScreen.Bounds.Contains(ScreenBounds()) ||
+                !verificationScreen.Bounds.Contains(Desktop.Bounds(message.HWnd))))positionsOutsideMonitor++;
         }
     }
     void AnimateWindow(Rectangle target,int duration,bool release)
     {
         windowTimer.Stop();motionStart=ScreenBounds();motionEnd=target;motionDuration=duration;settling=release;
-        if(duration==0 || motionStart==target){Desktop.Place(Handle,target);SavePosition();return;}
+        if(duration==0 || motionStart==target){FinishWindow(target);return;}
+        if(!release){
+            revealingWidth=true;RoundCorners();
+            Post(new {type="widthMotion",active=true});
+            Post(new {type="widthPlan",id=++widthSequence,startLeft=motionStart.Left-Left,startRight=motionStart.Right-Left,
+                endLeft=target.Left-Left,endRight=target.Right-Left,duration});
+        }
         windowClock.Restart();windowTimer.Start();
+    }
+    void FinishWindow(Rectangle target){
+        windowTimer.Stop();
+        bool reveal=revealingWidth;revealingWidth=false;
+        if(reveal)Post(new {type="widthPlanEnd",id=widthSequence});
+        PlaceShelf(target);
+        if(reveal){RoundCorners();PublishViewport();Post(new {type="widthMotion",active=false});}
+        SavePosition();
     }
     void TickWindow()
     {
+        if(revealingWidth){
+            // A minimized or suspended WebView may never present another frame.
+            if(windowClock.ElapsedMilliseconds>motionDuration+1000)FinishWindow(motionEnd);
+            return;
+        }
         double t=Math.Min(1,windowClock.Elapsed.TotalMilliseconds/motionDuration);
         double mix=settling?1-Math.Pow(1-t,3):t*t*(3-2*t);
         Func<int,int,int> blend=(a,b)=>a+(int)Math.Round((b-a)*mix);
         var next=new Rectangle(blend(motionStart.X,motionEnd.X),blend(motionStart.Y,motionEnd.Y),blend(motionStart.Width,motionEnd.Width),motionEnd.Height);
-        Desktop.Place(Handle,next);
-        if(t>=1){windowTimer.Stop();SavePosition();}
+        if(t>=1){FinishWindow(motionEnd);return;}
+        PlaceShelf(next);
     }
     void ChangeWidth(string mode,bool instant)
     {
@@ -230,6 +327,7 @@ internal sealed class Shelf : Form
     {
         var env=await CoreWebView2Environment.CreateAsync(null,Path.Combine(profile,verify?"VerifyWebView":"WebView"),new CoreWebView2EnvironmentOptions { Language=Edition.Locale });
         await view.EnsureCoreWebView2Async(env);
+        view.DefaultBackgroundColor=Color.Transparent;
         var core=view.CoreWebView2;
         core.Settings.AreDefaultContextMenusEnabled=false;
         core.Settings.AreDevToolsEnabled=false;
@@ -246,12 +344,23 @@ internal sealed class Shelf : Form
                 if(!e.IsSuccess) throw new IOException(Edition.Text("无法载入唱片架界面：","Could not load Self Coverflow. ")+e.WebErrorStatus);
                 ready=true;
                 LayoutSurface();
+                AnnounceDock();
                 SetDisplayMode();
                 Post(new {type="size",mode=sizeMode});
                 if(!verify)Playback.Changed=QueueMediaUpdate;
                 Post(new {type="source",source});
                 await RefreshRunningPlayers(); await Reload(true); await PollMedia();
-                if(verify) { await VerifyUI(); return; }
+                if(verify) {
+                    if(Environment.GetCommandLineArgs().Contains("--width-frames")){
+                        Environment.ExitCode=await VerifyWidthFrames()?0:2;
+                        Close();
+                    }else if(Environment.GetCommandLineArgs().Contains("--compact-only")){
+                        await Task.Delay(350);
+                        Environment.ExitCode=await VerifyCompact(Screen.FromRectangle(ScreenBounds()).WorkingArea)?0:2;
+                        Close();
+                    }else await VerifyUI();
+                    return;
+                }
                 timer.Tick+=async delegate { if(!dragging) { await RefreshRunningPlayers(); await Reload(false); await PollMedia(); } }; timer.Start();
             } catch(Exception ex){ Fail(ex); }
         };
@@ -267,7 +376,7 @@ internal sealed class Shelf : Form
         if(sizeMode=="wide")x=gx=area.Left;
         landing=new Point(gx,Math.Max(area.Top,Math.Min(area.Bottom-Height,gy)));
         if(sizeMode!="wide")anchorX=gx+w/2;
-        Desktop.Place(Handle,new Rectangle(x,y,w,Height));
+        PlaceShelf(new Rectangle(x,y,w,Height));
     }
     async Task Reload(bool force)
     {
@@ -303,6 +412,7 @@ internal sealed class Shelf : Form
             if(revision!=sourceRevision)return;
             if(albumQueueId!=state.albumId)albumQueueId=null;
             songTitle=state.title; if(lyrics!=null)lyrics.SetSong(songTitle);
+            if(embeddedLyrics!=null)embeddedLyrics.SetSong(songTitle);
             var current=json.Serialize(state);
             if(current!=lastMedia) {lastMedia=current; Post(new {type="media",state});}
             else if(confirm)Post(new {type="playbackCheck",playing=state.playing,id=state.albumId});
@@ -395,12 +505,65 @@ internal sealed class Shelf : Form
         request++;sourceRevision++;source=value;
         if(!verify && value.Length>0)File.WriteAllText(Path.Combine(profile,"source.txt"),value);
         if(lyrics!=null)lyrics.Close();
+        EndEmbeddedLyrics();
         albums=new List<Album>();albumQueueId=null;dbStamp=artStamp=-1;lastMedia="";
         Post(new {type="source",source});
     }
 
     async Task Command(string cmd)
     {
+        if(cmd.StartsWith("widthFrame:",StringComparison.Ordinal)){
+            var sample=cmd.Split(':');int id,left,right;
+            if(!revealingWidth || sample.Length!=5 || !int.TryParse(sample[1],out id) || id!=widthSequence ||
+                !int.TryParse(sample[2],out left) || !int.TryParse(sample[3],out right) || right<=left ||
+                left < -ClientSize.Width || right > 2L*ClientSize.Width)return;
+            if(sample[4]=="done"){FinishWindow(motionEnd);return;}
+            PlaceShelf(new Rectangle(Left+left,motionStart.Y,right-left,motionStart.Height));return;
+        }
+        if(cmd.StartsWith("miniMode:",StringComparison.Ordinal)){
+            miniMode=cmd=="miniMode:on";miniSlideStart=Rectangle.Empty;
+            if(cmd=="miniMode:restore" && embeddedLyrics!=null){
+                var pane=embeddedLyrics;embeddedLyrics=null;lyrics=pane;
+                pane.Start(pinned,this);FollowLyricsFold(silhouette);
+            }else if(!miniMode)EndEmbeddedLyrics();
+            return;
+        }
+        if(cmd=="miniFolded"){
+            if(miniMode && lyrics!=null && lyrics.Visible)Post(new {type="carryLyrics"});
+            return;
+        }
+        if(cmd.StartsWith("miniDrag:",StringComparison.Ordinal)){
+            if(!miniMode)return;
+            var arg=cmd.Substring(9);
+            if(arg=="start"){
+                miniSlideStart=ScreenBounds();miniSlideArea=Screen.FromRectangle(miniSlideStart).WorkingArea;
+            }else if(arg=="end"){miniSlideStart=Rectangle.Empty;SavePosition();}
+            else{
+                int delta;if(miniSlideStart.IsEmpty || !int.TryParse(arg,out delta))return;
+                var area=miniSlideArea;var start=miniSlideStart;
+                int x=(int)Math.Round(Math.Max(area.Left,Math.Min(area.Right-start.Width,start.X+(double)delta*start.Width/10000)));
+                PlaceShelf(new Rectangle(x,area.Bottom-start.Height,start.Width,start.Height));anchorX=x+start.Width/2;
+            }
+            return;
+        }
+        if(cmd.StartsWith("shape:",StringComparison.Ordinal)){
+            var value=cmd.Substring(6);if(value.Length>240 || value==silhouette)return;
+            silhouette=value;RoundCorners();FollowLyricsFold(value);return;
+        }
+        if(cmd=="miniLyrics:off"){EndEmbeddedLyrics();return;}
+        if(cmd=="miniLyrics:on"){
+            if(source!="apple" || embeddedLyrics!=null)return;
+            embeddedLyrics=lyrics ?? NewLyricsPane(true);lyrics=null;
+            embeddedLyrics.SetSong(songTitle);
+            embeddedLyrics.StartEmbedded((rows,first,key)=>Post(new {type="miniLyrics",lines=rows,first,key}),++lyricSession);
+            return;
+        }
+        if(cmd.StartsWith("miniSeek:",StringComparison.Ordinal)){
+            var address=cmd.Split(':');int line;
+            if(embeddedLyrics!=null && address.Length==3 && int.TryParse(address[2],out line))
+                await embeddedLyrics.SeekEmbedded(address[1],line);
+            return;
+        }
         if(cmd.StartsWith("source:",StringComparison.Ordinal)){
             var value=cmd.Substring(7);
             if(!installedPlayers.Contains(value) || value==source)return;
@@ -457,8 +620,7 @@ internal sealed class Shelf : Form
         }
         if(cmd=="lyrics" || cmd=="lyrics:instant"){
             if(lyrics==null){
-                lyrics=new LyricsPane(ScreenBounds,scale,cmd=="lyrics:instant");
-                lyrics.FormClosed+=delegate{lyrics=null;};
+                lyrics=NewLyricsPane(cmd=="lyrics:instant");
                 lyrics.SetSong(songTitle);lyrics.Start(pinned,this);
             }else{lyrics.ShowRequested();}
             return;
@@ -470,10 +632,11 @@ internal sealed class Shelf : Form
         if(cmd=="reload"){await Reload(true);return;}
         if(cmd=="pin"){pinned=!pinned;SetDisplayMode();SavePosition();return;}
         if(cmd=="dragStart"){
+            if(miniMode)return;
             if(windowTimer.Enabled && !settling) return;
             windowTimer.Stop();dragging=true;dragCursor=Cursor.Position;dragOrigin=landing=ScreenBounds().Location;return;
         }
-        if(cmd.StartsWith("dragEnd",StringComparison.Ordinal)){if(dragging){dragging=false;AnimateWindow(new Rectangle(landing,Size),cmd=="dragEnd:instant"?0:167,true);}return;}
+        if(cmd.StartsWith("dragEnd",StringComparison.Ordinal)){if(dragging){dragging=false;AnimateWindow(new Rectangle(landing,visibleFrame.Size),cmd=="dragEnd:instant"?0:167,true);}return;}
         if(cmd=="drag" && dragging){
             var c=Cursor.Position;var area=Screen.FromPoint(c).WorkingArea;
             MoveWithSnap(new Point(dragOrigin.X+c.X-dragCursor.X,dragOrigin.Y+c.Y-dragCursor.Y),area);return;
@@ -554,6 +717,136 @@ internal sealed class Shelf : Form
         }
         return isolated;
     }
+    async Task PullControl(string id,int deltaY,int deltaX=0,Func<Task> onMove=null,Func<Task> onPress=null,int? releaseY=null){
+        var core=view.CoreWebView2;
+        var point=json.Deserialize<int[]>(await core.ExecuteScriptAsync("(()=>{const r=$('"+id+"').getBoundingClientRect();return [Math.round(r.x+r.width*"+(id=="miniRail"?".15":".5")+"),Math.round(r.y+r.height*"+(id=="grip"?".78":".45")+")]})()"));
+        foreach(string action in new[]{"mousePressed","mouseMoved","mouseReleased"}){
+            await core.CallDevToolsProtocolMethodAsync("Input.dispatchMouseEvent",json.Serialize(new {
+                type=action,x=point[0]+(action=="mousePressed"?0:deltaX),y=point[1]+(action=="mousePressed"?0:action=="mouseReleased"?(releaseY??deltaY):deltaY),
+                button="left",buttons=action=="mouseReleased"?0:1,clickCount=1}));
+            if(action=="mousePressed" && onPress!=null)await onPress();
+            if(action=="mouseMoved" && onMove!=null){await Task.Delay(40);await onMove();}
+        }
+        await Task.Delay(400);
+    }
+    async Task<bool> VerifyCompact(Rectangle area){
+        var core=view.CoreWebView2;
+        // The preceding checks open a separate lyrics window. Give the shelf
+        // focus again before delivering real mouse input through WebView2.
+        Activate();view.Focus();
+        await PullControl("sizeHandle",172);
+        bool free=await core.ExecuteScriptAsync("!document.querySelector('main.mini') && document.body.dataset.mode==='classic'")=="true";
+        PlaceShelf(new Rectangle(visibleFrame.Left,area.Bottom-Height,visibleFrame.Width,Height));await Task.Delay(100);
+        // Start a live return-to-playing animation on the same event as the press.
+        // Compare the actual cover against the shelf, including a media refresh while held.
+        bool coverHeld=true;
+        foreach(var target in new[]{"grip","sizeHandle"}){
+            await core.ExecuteScriptAsync(@"document.addEventListener('pointerdown',()=>{
+                stopRoll();cursor=index=0;draw();rollTo(1,true);
+                const card=posed.find(item=>item.position===0).card;
+                window.dragCoverX=()=>card.getBoundingClientRect().left-document.querySelector('main').getBoundingClientRect().left;
+                window.dragStartX=dragCoverX();
+            },{capture:true,once:true})");
+            await PullControl(target,0,0,async delegate{
+                if(target=="grip"){
+                    var pos=ScreenBounds();
+                    int delta=pos.Right+90<=area.Right?75:-75;
+                    MoveWithSnap(new Point(pos.Left+delta,pos.Top),area);
+                }
+                await Task.Delay(100);
+                coverHeld &= await core.ExecuteScriptAsync("Math.abs(dragCoverX()-dragStartX)<0.1")=="true";
+            },async delegate{await core.ExecuteScriptAsync("updateList(true)");});
+            // A click on the sizing handle cycles the width.
+            ChangeWidth("classic",true);await Task.Delay(80);
+        }
+        await core.ExecuteScriptAsync("stopRoll();cursor=index=0;draw()");
+        double edgeAt60=0,edgeAt90=0;bool counterforce=true;
+        var dockedPosition=ScreenBounds();
+        foreach(var left in new[]{area.Left,area.Left+(area.Width-dockedPosition.Width)/2,area.Right-dockedPosition.Width}){
+            PlaceShelf(new Rectangle(left,dockedPosition.Y,dockedPosition.Width,dockedPosition.Height));
+            await Task.Delay(90);
+            foreach(var distance in new[]{60,90}){
+                await PullControl("sizeHandle",distance,0,async delegate{
+                    var edge=json.Deserialize<double>(await core.ExecuteScriptAsync("parseFloat($('foldSurface').style.top) || 0"));
+                    if(distance==60)edgeAt60=edge;else edgeAt90=edge;
+                });
+            }
+            counterforce &= edgeAt60>=8 && edgeAt60<=18 && edgeAt90>=22 && edgeAt90<=36 && !miniMode;
+        }
+        PlaceShelf(dockedPosition);await Task.Delay(90);
+        await PullControl("sizeHandle",150,0,null,null,65);
+        bool reversed=!miniMode && await core.ExecuteScriptAsync("!document.querySelector('main.folding')")=="true";
+        await PullControl("sizeHandle",172);
+        bool folded=await core.ExecuteScriptAsync("!!document.querySelector('main.mini') && !$('miniSleeve').hidden && $('miniLyrics').hidden && Math.abs(innerHeight-$('miniRail').getBoundingClientRect().bottom)<2 && getComputedStyle(sizeHandle).outlineStyle==='none'")=="true";
+        if(!folded){
+            File.WriteAllText(Path.Combine(profile,"compact-check.json"),await core.ExecuteScriptAsync("({free:"+ (free?"true":"false")+",mode:document.body.dataset.mode,state:document.querySelector('main').className,bottom:$('miniRail').getBoundingClientRect().bottom,height:innerHeight,outline:getComputedStyle(sizeHandle).outlineStyle,title:sizeHandle.title,hidden:$('miniLyrics').hidden})"));
+            return false;
+        }
+        bool clipped=Region!=null && !Region.IsVisible(3,3);
+        var start=ScreenBounds();
+        int dx=start.X>area.Left+start.Width/4?-75:75;
+        await PullControl("miniSleeve",-25,dx);
+        var moved=ScreenBounds();
+        bool horizontal=Math.Abs(moved.Left-start.Left)>10 && moved.Bottom==area.Bottom && miniMode &&
+            await core.ExecuteScriptAsync("document.querySelector('main.mini')!==null && !$('miniSleeve').hidden && $('miniLyrics').hidden && getComputedStyle($('miniRail')).borderRadius==='0px' && getComputedStyle($('foldSurface')).borderRadius==='0px'")=="true";
+        await core.ExecuteScriptAsync("window.beforeReveal=$('miniSleeve').getBoundingClientRect().top");
+        bool pressed=false;
+        await PullControl("miniSleeve",28,0,async delegate{
+            pressed=await core.ExecuteScriptAsync("$('miniSleeve').getBoundingClientRect().top>beforeReveal+9 && Math.abs($('miniRail').getBoundingClientRect().bottom-innerHeight)<2")=="true";
+        });
+        bool rebounded=await core.ExecuteScriptAsync("Math.abs($('miniSleeve').getBoundingClientRect().top-beforeReveal)<1 && $('miniLyrics').hidden")=="true";
+        bool locked=await core.ExecuteScriptAsync("(()=>{const prev=index;step(1);stage.dispatchEvent(new WheelEvent('wheel',{deltaY:120,cancelable:true}));return window.compactShelf.locksAlbums && prev===index && !wheelActive})()")=="true";
+        await PullControl("miniRail",24);
+        bool opened=await core.ExecuteScriptAsync(@"(()=>{
+            const r=$('miniRail').getBoundingClientRect(),l=$('miniLyrics').getBoundingClientRect();
+            const inside=id=>{const e=$(id),b=e.getBoundingClientRect();return e.contains(document.elementFromPoint(b.x+b.width/2,b.y+b.height/2));};
+            return !$('miniLyrics').hidden && l.height>60 && Math.abs(l.width-r.width)<1 && Math.abs(l.bottom-r.top)<=4 && Math.abs(r.bottom-innerHeight)<2
+                && Math.abs($('miniSleeve').getBoundingClientRect().top-beforeReveal)<1 && inside('menu') && inside('pin') && inside('transport');
+        })()")=="true";
+        await PullControl("miniRail",-88);
+        await PullControl("sizeHandle",-100);
+        bool restored=await core.ExecuteScriptAsync("!document.querySelector('main.folding') && $('miniLyrics').hidden && document.body.dataset.mode==='classic'")=="true";
+        bool clean=embeddedLyrics==null && silhouette.Length==0;
+        await Command("lyrics:instant");var original=lyrics;Activate();view.Focus();
+        var lyricStart=Desktop.Bounds(original.Handle);
+        Func<Task> markCover=async delegate{await core.ExecuteScriptAsync("window.classicCover=posed.find(item=>item.position===Math.round(cursor))?.card.getBoundingClientRect()");};
+        bool resisted=false,lyricsFollowed=false,heldBeforeContact=false;
+        string contactState=null;
+        await PullControl("sizeHandle",22,0,async delegate{
+            resisted=await core.ExecuteScriptAsync("parseFloat($('foldSurface').style.top)>0 && parseFloat($('foldSurface').style.top)<5")=="true";
+            heldBeforeContact=await core.ExecuteScriptAsync(@"(()=>{
+                const panel=$('foldSurface').getBoundingClientRect(),sleeve=$('miniSleeve').getBoundingClientRect();
+                return classicCover && panel.top<classicCover.top && Math.abs(sleeve.top-classicCover.top)<1 &&
+                    Math.abs(sleeve.width-classicCover.width)<1 && getComputedStyle($('miniSleeve')).opacity==='0' &&
+                    getComputedStyle(document.querySelector('.gallery')).opacity==='1';
+            })()")=="true";
+            if(!heldBeforeContact)contactState=await core.ExecuteScriptAsync("({classic:classicCover?.toJSON(),sleeve:$('miniSleeve').getBoundingClientRect().toJSON(),rim:$('foldSurface').getBoundingClientRect().top,sleeveOpacity:getComputedStyle($('miniSleeve')).opacity,deckOpacity:getComputedStyle(document.querySelector('.gallery')).opacity})");
+            lyricsFollowed=original.Visible && Desktop.Bounds(original.Handle).Bottom>lyricStart.Bottom;
+        },markCover);
+        bool cancelRestored=original.Visible && original.Region==null && Desktop.Bounds(original.Handle)==lyricStart;
+        bool movedAfterContact=false,lyricsBehind=false;
+        await PullControl("sizeHandle",175,0,async delegate{
+            movedAfterContact=await core.ExecuteScriptAsync("classicCover && $('foldSurface').getBoundingClientRect().top>classicCover.top && Math.abs($('miniSleeve').getBoundingClientRect().top-classicCover.top)>1")=="true";
+            var shelf=ScreenBounds();var pane=Desktop.Bounds(original.Handle);
+            var n=silhouette.Split(';')[1].Split(',').Select(int.Parse).ToArray();
+            var cover=new Rectangle(shelf.X+n[0]*shelf.Width/10000,shelf.Y+n[1]*shelf.Height/10000,n[2]*shelf.Width/10000,n[3]*shelf.Height/10000);
+            cover.Inflate(-8,-8);var overlap=Rectangle.Intersect(cover,pane);
+            if(overlap.Width>0 && overlap.Height>0 && original.Region!=null){
+                overlap.Offset(-pane.Left,-pane.Top);lyricsBehind=!original.Region.IsVisible(overlap);
+            }
+        },markCover);
+        bool carried=false;
+        for(int attempt=0;attempt<25 && !carried;attempt++){
+            carried=embeddedLyrics==original && !original.Visible && await core.ExecuteScriptAsync("!$('miniLyrics').hidden")=="true";
+            if(!carried)await Task.Delay(60);
+        }
+        string carryState=carried?null:json.Serialize(new {miniMode,embedded=embeddedLyrics==original,paneVisible=original.Visible,web=await core.ExecuteScriptAsync("({mini:document.querySelector('main').className,hidden:$('miniLyrics').hidden,y:$('foldSurface').style.top})")});
+        await PullControl("sizeHandle",-110);
+        bool returned=lyrics==original && original!=null && original.Visible;
+        if(lyrics!=null)lyrics.Close();
+        File.WriteAllText(Path.Combine(profile,"compact-check.json"),json.Serialize(new {free,folded,clipped,horizontal,pressed,rebounded,locked,opened,restored,clean,resisted,coverHeld,counterforce,reversed,edgeAt60,edgeAt90,heldBeforeContact,contactState,movedAfterContact,lyricsBehind,lyricsFollowed,cancelRestored,carried,carryState,returned}));
+        return free && folded && clipped && horizontal && pressed && rebounded && locked && opened && restored && clean && resisted && coverHeld && counterforce && reversed && heldBeforeContact && movedAfterContact && lyricsBehind && lyricsFollowed && cancelRestored && carried && returned;
+    }
     async Task VerifyUI()
     {
         await Task.Delay(800);
@@ -583,35 +876,49 @@ internal sealed class Shelf : Form
         await Task.Delay(180);
         bool unpinned=!Desktop.IsTopmost(Handle);
         var origin=ScreenBounds().Location;var area=Screen.FromPoint(origin).WorkingArea;
-        int fixedHeight=Height,classicWidth=Width,surfaceWidth=view.Width;
+        int fixedHeight=Height,classicWidth=visibleFrame.Width,surfaceWidth=view.Width;
+        int beforeWidth=resizeEvents;
         await core.ExecuteScriptAsync("document.querySelector('[data-size=wide]').click()");
         await Task.Delay(110);
-        bool widening=Width>classicWidth && Width<area.Width && Height==fixedHeight;
+        bool widening=ScreenBounds().Width>classicWidth && ScreenBounds().Width<area.Width && Height==fixedHeight;
         bool stableSurface=view.Width==surfaceWidth && surfaceWidth>=area.Width && Math.Abs(2*view.Left+view.Width-ClientSize.Width)<=1;
         await Task.Delay(450);
-        bool wide=Width==area.Width && ScreenBounds().Location.X==area.X && Height==fixedHeight;
+        int wideResizeEvents=resizeEvents-beforeWidth;
+        bool wide=visibleFrame.Width==area.Width && ScreenBounds().Location.X==area.X && Height==fixedHeight;
         await core.ExecuteScriptAsync("document.querySelector('[data-size=half]').click()");
         await Task.Delay(490);
-        bool half=Width==area.Width/2 && Height==fixedHeight;
+        bool half=visibleFrame.Width==area.Width/2 && Height==fixedHeight;
         await core.ExecuteScriptAsync("document.querySelector('[data-size=classic]').click()");
         await Task.Delay(490);
-        bool classic=Width==classicWidth && Height==fixedHeight;
-        var center=new Point(area.Left+(area.Width-Width)/2,area.Top+(area.Height-Height)/2);
+        bool classic=visibleFrame.Width==classicWidth && Height==fixedHeight;
+        int beforeInterrupt=resizeEvents;
+        ChangeWidth("wide",false);
+        await Task.Delay(90);
+        var firstFrame=ScreenBounds();ChangeWidth("half",false);
+        bool retarget=firstFrame==ScreenBounds();
+        await Task.Delay(65);
+        var secondFrame=ScreenBounds();ChangeWidth("classic",false);
+        retarget=retarget && secondFrame==ScreenBounds();
+        await Task.Delay(450);
+        int interruptedResizeEvents=resizeEvents-beforeInterrupt;
+        retarget=retarget && !revealingWidth && visibleFrame.Width==classicWidth && Height==fixedHeight && interruptedResizeEvents<=2;
+        File.WriteAllText(Path.Combine(profile,"width-check.json"),json.Serialize(new {wideResizeEvents,interruptedResizeEvents,retarget}));
+        var center=new Point(area.Left+(area.Width-visibleFrame.Width)/2,area.Top+(area.Height-Height)/2);
         MoveWithSnap(new Point(center.X+3,center.Y-3),area);
-        AnimateWindow(new Rectangle(landing,Size),0,true);
+        AnimateWindow(new Rectangle(landing,visibleFrame.Size),0,true);
         bool centered=ScreenBounds().Location==center;
         MoveWithSnap(new Point(center.X,area.Bottom-Height+5),area);
-        AnimateWindow(new Rectangle(landing,Size),0,true);
+        AnimateWindow(new Rectangle(landing,visibleFrame.Size),0,true);
         bool atEdge=ScreenBounds().Location==new Point(center.X,area.Bottom-Height);
         MoveWithSnap(new Point(center.X,area.Bottom-Height-snapDistance*2),area);
         bool released=ScreenBounds().Location.Y==area.Bottom-Height-snapDistance*2;
         MoveWithSnap(new Point(center.X,area.Top+snapDistance),area);
         int pulledY=ScreenBounds().Location.Y;
         bool softTop=pulledY>area.Top && pulledY<area.Top+snapDistance && landing.Y==area.Top;
-        AnimateWindow(new Rectangle(landing,Size),167,true);
+        AnimateWindow(new Rectangle(landing,visibleFrame.Size),167,true);
         await Task.Delay(240);
         bool top=ScreenBounds().Location.Y==area.Top;
-        Desktop.Move(Handle,origin);
+        PlaceShelf(new Rectangle(origin,visibleFrame.Size));
         bool transport=verifiedToggles==2 && verifiedOpens==0;
         bool reduced=await core.ExecuteScriptAsync("reducedMotion.matches")=="true";
         string clicks=await core.ExecuteScriptAsync("(()=>{const c=posed.find(p=>all.some(a=>a.id===p.card.dataset.id))?.card;if(!c)return false;c.click();c.dispatchEvent(new MouseEvent('dblclick',{bubbles:true}));return true})()");
@@ -655,11 +962,12 @@ internal sealed class Shelf : Form
         bool sharedUnpin=paneOpened && !lyrics.IsPinned && lyrics.Coupled;
         if(lyrics!=null)lyrics.Close();
         bool search=await VerifySearch();
-        var checks=new {stableSurface,cancelledPull,upCenter,upSide,search,isolatedPull,pullCentered,waiting,confirmed,doubleClick,paneOpened,sharedPin,sharedUnpin,gallery=json.DeserializeObject(result),monitor=verificationScreen.DeviceName,visiblePositions,positionsOutsideMonitor,held,rolling,returned,interrupted,followed=json.DeserializeObject(followed),onTop,unpinned,centered,atEdge,released,softTop,top,widening,wide,half,classic,transport};
+        bool compactShelf=await VerifyCompact(area);
+        var checks=new {compactShelf,stableSurface,cancelledPull,upCenter,upSide,search,isolatedPull,pullCentered,waiting,confirmed,doubleClick,paneOpened,sharedPin,sharedUnpin,gallery=json.DeserializeObject(result),monitor=verificationScreen.DeviceName,visiblePositions,positionsOutsideMonitor,held,rolling,returned,interrupted,followed=json.DeserializeObject(followed),onTop,unpinned,centered,atEdge,released,softTop,top,widening,wide,half,classic,transport};
         File.WriteAllText(Path.Combine(profile,"ui-check.json"),json.Serialize(checks));
         using(var fs=File.Create(Path.Combine(profile,"preview.png"))) await core.CapturePreviewAsync(CoreWebView2CapturePreviewImageFormat.Png,fs);
         if(!isolatedPull || !pullCentered || !waiting || !confirmed || !doubleClick || !paneOpened || !sharedPin || !sharedUnpin || positionsOutsideMonitor!=0 || visiblePositions==0 || !result.Contains("\"passed\":true") || !unpinned || !held || !rolling || !returned || !interrupted || !onTop || !centered || !atEdge || !released || !softTop || !top || !(widening||reduced) || !wide || !half || !classic || !transport) Environment.ExitCode=2;
-        if(!search || !stableSurface || !cancelledPull || !upCenter || !upSide)Environment.ExitCode=2;
+        if(!retarget || wideResizeEvents>2 || !compactShelf || !search || !stableSurface || !cancelledPull || !upCenter || !upSide)Environment.ExitCode=2;
         Close();
     }
 }

@@ -24,7 +24,7 @@ $edition = Join-Path $stage 'English'
 New-Item -ItemType Directory -Force -Path "$edition/app","$edition/lib" | Out-Null
 & "$fx/csc.exe" @compilerArgs '/define:ENGLISH' "/out:$edition/Self Coverflow.exe" @sources
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-Copy-Item 'app/record.ico','app/shelf.css','app/shelf.js','app/drive-sound.js','app/disc-drive.wav','locales/en/index.html','locales/en/strings.js' "$edition/app" -Force
+Copy-Item 'app/record.ico','app/shelf.css','app/shelf.js','app/compact.js','app/drive-sound.js','app/disc-drive.wav','locales/en/index.html','locales/en/strings.js' "$edition/app" -Force
 Copy-Item -Path 'lib/*.txt' -Destination "$edition/lib" -Force
 Copy-Item 'Microsoft.Web.WebView2.Core.dll','Microsoft.Web.WebView2.WinForms.dll','WebView2Loader.dll','Shelf.UIAutomation.dll' $edition -Force
 } finally {

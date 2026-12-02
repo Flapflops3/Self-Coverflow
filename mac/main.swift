@@ -15,6 +15,10 @@ final class Shelf: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavigati
     var window:ShelfWindow!
     var web:WKWebView!
     var lyrics:LyricPanel!
+    var inlineLyrics=false,bottomDock:Bool?
+    var miniMode=false
+    var lyricsFoldOrigin:NSRect?
+    var miniSlide:(start:NSRect,area:NSRect)?
     var ready=false,reading=false,polling=false,attachedLyrics=true
     var pinned=false,mode="classic",revision=0
     var lastTrack="",lyricsTrack="",lastState=Data(),lastRead=Date.distantPast
@@ -53,6 +57,7 @@ final class Shelf: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavigati
         config.userContentController.add(self,name:"shelf")
         config.mediaTypesRequiringUserActionForPlayback=[]
         web=WKWebView(frame:.zero,configuration:config)
+        web.setValue(false,forKey:"drawsBackground")
         web.navigationDelegate=self
         window=ShelfWindow(contentRect:NSRect(x:0,y:0,width:472,height:306),styleMask:[.borderless],backing:.buffered,defer:false)
         window.isReleasedWhenClosed=false;window.title="Self Coverflow"
@@ -78,7 +83,7 @@ final class Shelf: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavigati
         decisionHandler(action.request.url?.absoluteString=="shelf://ui/index.html" ? .allow : .cancel)
     }
     func webView(_ webView:WKWebView,didFinish navigation:WKNavigation!) {
-        ready=true;post(["type":"size","mode":mode]);announceLevel()
+        ready=true;post(["type":"size","mode":mode]);announceLevel();announceDock()
         post(["type":"source","source":source])
         refreshRunningPlayers()
         if smoke {smokeTest();return}
@@ -141,7 +146,7 @@ final class Shelf: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavigati
             }
             return
         }
-        let wantsLyrics=lyrics.panel.isVisible
+        let wantsLyrics=lyrics.panel.isVisible || inlineLyrics
         work.async {
             do {
                 let bytes=try Music.script(["state"])
@@ -182,6 +187,7 @@ final class Shelf: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavigati
         guard source != value else{return}
         source=value;sourceRevision+=1
         if !source.isEmpty{defaults.set(source,forKey:"source")}
+        inlineLyrics=false;lyrics.publish=nil
         lyrics.panel.orderOut(nil);lyricsTrack="";lastTrack="";lastState=Data();lastRead = .distantPast
         albumByTrack=[:];tracksByAlbum=[:];resources.allowed=[]
         post(["type":"source","source":source])
@@ -214,14 +220,72 @@ final class Shelf: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavigati
             }
         }
         switch f[0] {
+        case "miniMode":
+            guard f.count==2 else{return}
+            miniMode=f[1]=="on";miniSlide=nil
+            if !miniMode && f[1]=="restore" && inlineLyrics {attachLyrics();lyrics.panel.orderFront(nil)}
+        case "miniFolded":
+            if miniMode && lyrics.panel.isVisible {post(["type":"carryLyrics"])}
+        case "miniDrag":
+            guard miniMode,f.count==2 else{return}
+            if f[1]=="start",let area=window.screen?.visibleFrame {miniSlide=(window.frame,area)}
+            else if f[1]=="end" {miniSlide=nil}
+            else if let (r,area)=miniSlide,let delta=Double(f[1]) {
+                let x=max(area.minX,min(area.maxX-r.width,r.minX+CGFloat(delta)*r.width/10000))
+                window.setFrameOrigin(NSPoint(x:x,y:area.minY))
+            }
+        case "shape":
+            guard f.count==2 else{return}
+            if f[1].isEmpty {
+                if let origin=lyricsFoldOrigin {
+                    lyrics.panel.setFrame(origin,display:true);lyricsFoldOrigin=nil
+                    lyrics.panel.order(.above,relativeTo:window.windowNumber)
+                }
+                web.layer?.mask=nil;window.invalidateShadow();return
+            }
+            let path=CGMutablePath(), frame=web.bounds
+            for part in f[1].split(separator:";").prefix(4) {
+                let n=part.split(separator:",").compactMap{Double($0)}.map{CGFloat($0)/10000}
+                guard n.count==5 else{continue}
+                let top=n[1]*frame.height,height=n[3]*frame.height
+                if path.isEmpty && lyrics.panel.isVisible {
+                    if lyricsFoldOrigin == nil {lyrics.panel.order(.below,relativeTo:window.windowNumber)}
+                    let origin=lyricsFoldOrigin ?? lyrics.panel.frame
+                    lyricsFoldOrigin=origin
+                    let t=min(1,top/max(1,frame.height-61))
+                    let width=origin.width+(n[2]*frame.width-origin.width)*t
+                    let height=origin.height+(frame.height-69-origin.height)*t
+                    let x=origin.minX+(window.frame.midX-width/2-origin.minX)*t
+                    let bottom=origin.minY-top+(window.frame.maxY-origin.minY)*t
+                    lyrics.panel.setFrame(NSRect(x:x,y:bottom,width:width,height:height),display:true)
+                }
+                let y=web.layer?.isGeometryFlipped == true ? top : frame.height-top-height
+                let rect=CGRect(x:n[0]*frame.width,y:y,width:n[2]*frame.width,height:height)
+                let radius=min(n[4]*frame.height,min(rect.width,rect.height)/2)
+                path.addRoundedRect(in:rect,cornerWidth:radius,cornerHeight:radius)
+            }
+            CATransaction.begin();CATransaction.setDisableActions(true)
+            let mask=(web.layer?.mask as? CAShapeLayer) ?? CAShapeLayer()
+            mask.frame=frame;mask.path=path;web.layer?.mask=mask
+            CATransaction.commit()
+        case "miniLyrics":
+            inlineLyrics=f.count==2 && f[1]=="on" && source=="apple"
+            if inlineLyrics {
+                lyrics.panel.orderOut(nil)
+                if let origin=lyricsFoldOrigin {lyrics.panel.setFrame(origin,display:false);lyricsFoldOrigin=nil}
+                lyrics.publish={ [weak self] rows,first,key in self?.post(["type":"miniLyrics","lines":rows,"first":first,"key":key]) }
+                lyricsTrack="!";loadLyrics(lastTrack);poll()
+            } else {lyrics.publish=nil}
+        case "miniSeek":
+            if inlineLyrics,f.count==3,let i=Int(f[2]) {lyrics.seekRow(i,key:f[1])}
         case "browse":
             guard f.count>1,let n=Int(f[1]) else{return}
             idle?.cancel();let job=DispatchWorkItem{self.post(["type":"idle","sequence":n])}
             idle=job;DispatchQueue.main.asyncAfter(deadline:.now()+2.5,execute:job)
         case "size":if f.count>1 {resize(f[1],animated:!f.contains("instant"))}
         case "pin":pinned.toggle();defaults.set(pinned,forKey:"pin");applyLevel();announceLevel()
-        case "dragStart":origin=window.frame.origin;anchor=NSEvent.mouseLocation
-        case "drag":let p=NSEvent.mouseLocation;window.setFrameOrigin(NSPoint(x:origin.x+p.x-anchor.x,y:origin.y+p.y-anchor.y))
+        case "dragStart":if !miniMode {origin=window.frame.origin;anchor=NSEvent.mouseLocation}
+        case "drag":if !miniMode {let p=NSEvent.mouseLocation;window.setFrameOrigin(NSPoint(x:origin.x+p.x-anchor.x,y:origin.y+p.y-anchor.y))}
         case "dragEnd":snap(animated:!f.contains("instant"))
         case "reload":if !smoke {reload()}
         case "syncPlayback":poll()
@@ -289,7 +353,13 @@ final class Shelf: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavigati
     }
     func windowDidMove(_ note:Notification){followWindow()}
     func windowDidResize(_ note:Notification){followWindow()}
+    func announceDock(){
+        guard ready,let area=window.screen?.visibleFrame else{return}
+        let bottom=abs(window.frame.minY-area.minY)<=2
+        if bottomDock != bottom {bottomDock=bottom;post(["type":"dock","bottom":bottom])}
+    }
     func followWindow(){
+        announceDock()
         if !smoke {window.saveFrame(usingName:"CoverShelf")}
         if let lyrics,lyrics.panel.isVisible,let last=lyricOrigin,abs(lyrics.panel.frame.minX-last.x)+abs(lyrics.panel.frame.minY-last.y)<3 {attachLyrics()}
     }

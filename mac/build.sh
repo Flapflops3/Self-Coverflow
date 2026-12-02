@@ -32,7 +32,7 @@ for lang in en zh; do
   cp "$adapter/LICENSE" "$resources/MediaRemoteAdapter-LICENSE"
   cp "$out/CoverShelf" "$app/Contents/MacOS/CoverShelf"
   cp mac/music.js "$out/artwork.scpt" "$resources/"
-  cp app/shelf.{css,js} app/drive-sound.js app/disc-drive.wav mac/bridge.js "$resources/ui/"
+  cp app/shelf.{css,js} app/compact.js app/drive-sound.js app/disc-drive.wav mac/bridge.js "$resources/ui/"
   if [[ "$lang" = en ]]; then cp locales/en/{index.html,strings.js} "$resources/ui/"; else cp app/{index.html,strings.js} "$resources/ui/"; fi
   cp mac/fixture.jpg mac/Icon.icns "$resources/"
   python3 mac/bundle.py "$app" "$lang" "$name"

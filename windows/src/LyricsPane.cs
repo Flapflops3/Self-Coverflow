@@ -25,6 +25,20 @@ internal sealed class LyricsPane : Form
     double alignment=.5;
     Point dragPointer,dragOrigin,free;
     bool moving,fetching,openToggle=true,attached=true,reduce;
+    Action<string[],int,string> publish;
+    int session,sheetVersion;
+    string SheetKey {get{return session+"-"+sheetVersion;}}
+    internal void StartEmbedded(Action<string[],int,string> deliver,int id){
+        slide.Stop();if(Visible)Hide();foldOrigin=null;Region=null;
+        publish=deliver;session=id;publish(lines,first,SheetKey);poll.Start();var pending=UpdateText();
+    }
+    internal void StopEmbedded(){
+        poll.Stop();slide.Stop();poll.Dispose();slide.Dispose();Dispose();
+        if(!fetching && access.opened.Count>0)Task.Run((Action)CloseSource);
+    }
+    internal async Task SeekEmbedded(string key,int index){
+        if(key==SheetKey && snapshot!=null && index>=0 && index<lines.Length)await Seek(index,snapshot);
+    }
     readonly MusicClient.LyricsAccess access=new MusicClient.LyricsAccess();
     double reveal;
     DateTime revealStart,manualUntil;
@@ -56,6 +70,7 @@ internal sealed class LyricsPane : Form
     }
     int Px(int value){return (int)Math.Round(value*scale);}
     internal void Start(bool pinned,Form shelfOwner){
+        publish=null;measuredWidth=-1;
         revealStart=DateTime.UtcNow;reveal=reduce?1:.02;SetBoundsFromShelf();
         Show();SetMode(pinned,shelfOwner);ShowRequested();slide.Start();poll.Start();var pending=UpdateText();
     }
@@ -67,7 +82,7 @@ internal sealed class LyricsPane : Form
         Desktop.Raise(Handle);
         openToggle=true;
     }
-    internal void SetSong(string title){if(song!=title){song=title;seekVersion++;seekTarget=-1;snapshot=pressedSheet=null;tracker=new MusicClient.LyricTracker();lines=new string[0];first=-1;target=scroll=0;measuredWidth=-1;Invalidate();}}
+    internal void SetSong(string title){if(song!=title){song=title;seekVersion++;sheetVersion++;seekTarget=-1;snapshot=pressedSheet=null;tracker=new MusicClient.LyricTracker();lines=new string[0];first=-1;target=scroll=0;measuredWidth=-1;if(publish!=null)publish(lines,first,SheetKey);else Invalidate();}}
     internal void SetMode(bool pinned,Form shelfOwner){
         Owner=shelfOwner;
         Desktop.SetPinned(Handle,pinned);
@@ -85,8 +100,39 @@ internal sealed class LyricsPane : Form
         if(side=="right")x=shelf.Right+gap;
         return new Rectangle(x,y,w,h);
     }
+    Rectangle? foldOrigin;
+    internal void FollowFold(Rectangle shelf,int top,int panelWidth,Region shelfOutline){
+        if(top<=0){
+            Region=null;
+            if(foldOrigin.HasValue){
+                Desktop.Place(Handle,foldOrigin.Value);foldOrigin=null;SetBoundsFromShelf();
+            }
+            return;
+        }
+        if(!Visible)return;
+        if(!foldOrigin.HasValue)foldOrigin=Desktop.Bounds(Handle);
+        var origin=foldOrigin.Value;
+        double t=Math.Min(1,(double)top/Math.Max(1,shelf.Height-Px(61)));
+        int width=(int)Math.Round(origin.Width+(Math.Min(origin.Width,panelWidth)-origin.Width)*t);
+        int height=(int)Math.Round(origin.Height+(shelf.Height-Px(69)-origin.Height)*t);
+        int x=(int)Math.Round(origin.X+(shelf.X+(shelf.Width-width)/2-origin.X)*t);
+        int bottom=origin.Bottom+top+(int)Math.Round((shelf.Top-origin.Bottom)*t);
+        var next=new Rectangle(x,bottom-height,width,height);
+        if(shelfOutline!=null){
+            // This owned window normally sits above the shelf. Only draw the part
+            // that would be visible behind its current silhouette during a fold.
+            var exposed=new Region(new Rectangle(Point.Empty,next.Size));
+            using(var front=shelfOutline.Clone()){
+                front.Translate(shelf.Left-next.Left,shelf.Top-next.Top);
+                exposed.Exclude(front);
+            }
+            Region=exposed;
+        }
+        Desktop.Place(Handle,next);
+        measuredWidth=-1;Invalidate();
+    }
     internal void SetBoundsFromShelf(){
-        if(!attached || moving)return;
+        if(!attached || moving || foldOrigin.HasValue)return;
         var shelf=shelfBounds();var area=Screen.FromRectangle(shelf).WorkingArea;
         var rect=At(edge,shelf);
         if(!area.Contains(rect)){
@@ -115,6 +161,13 @@ internal sealed class LyricsPane : Form
             if(seekTarget>=0){
                 if(data.First==seekTarget || DateTime.UtcNow>=seekUntil)seekTarget=-1;
                 else return;
+            }
+            if(publish!=null){
+                if(newLines || first!=data.First || firstRead){
+                    if(newLines)sheetVersion++;
+                    first=data.First;publish(lines,first,SheetKey);
+                }
+                return;
             }
             bool resumeFollow=manualScroll && DateTime.UtcNow>=manualUntil;
             if(resumeFollow)manualScroll=false;
@@ -172,7 +225,8 @@ internal sealed class LyricsPane : Form
     }
     async Task Seek(int index,MusicClient.Lyrics sheet){
         int revision=++seekVersion;manualScroll=false;seekTarget=first=index;
-        seekUntil=DateTime.UtcNow.AddMilliseconds(1500);ScrollTo(index);Invalidate();
+        seekUntil=DateTime.UtcNow.AddMilliseconds(1500);
+        if(publish!=null)publish(lines,index,SheetKey);else{ScrollTo(index);Invalidate();}
         bool ok=false;
         try{ok=await Task.Run(()=>MusicClient.SeekLine(sheet,index));}
         catch(InvalidOperationException){}catch(System.Runtime.InteropServices.COMException){}
