@@ -12,6 +12,14 @@
 
 Windows 通过系统媒体控件连接。酷狗需要在「设置 → 常规设置 → 播放」中开启系统播放控件。Mac 请让所选播放器成为系统「正在播放」来源，安装包已包含 mediaremote-adapter 0.9.0。本地联动无需开发者凭据。
 
+## Linux 预览版
+
+[下载 Debian / Ubuntu 预览版（中文和英文独立安装包）](https://github.com/Flapflops3/Self-Coverflow/releases/tag/v1.0.0-beta.6-linux.1)
+
+支持提供 GTK 3 和 WebKitGTK 4.1 的 Debian 系桌面。从安装包所在目录运行 `sudo apt install ./self-coverflow-zh_1.0.0~beta6-1_all.deb`，从应用菜单打开「唱片架（中文版）」，再用 VLC 等支持 MPRIS 的播放器播放一首歌。唱片架会为每个播放器保留本次运行中最近听过的 16 张专辑，可搜索封面、切换播放器并控制队列。循环键控制队列循环和单曲循环，置顶效果由窗口管理器决定。Linux 预览版暂不支持导入云端收藏或显示同步歌词。
+
+在此分支安装 `dpkg`、`python3-gi`、`gir1.2-gdkpixbuf-2.0` 后，运行 `/usr/bin/python3 linux/build.py`，中英文独立安装包会生成在 `dist/`。安装后可使用 VLC、FFmpeg、D-Bus 和 Xvfb 进行播放测试。运行 `GDK_BACKEND=x11 dbus-run-session -- xvfb-run -a /usr/bin/python3 linux/test_playback.py zh`，英文版将最后一个参数换为 `en`。
+
 ## 下载（稳定测试版 Beta 5）
 
 中文和英文分别打包，按系统选择即可。

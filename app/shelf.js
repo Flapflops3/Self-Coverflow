@@ -4,7 +4,8 @@ const send = value => window.chrome.webview.postMessage(value);
 const stage = $('stage'), covers = $('covers');
 const nodes = new Map();
 const repeatButton = $('repeat');
-const playerName=id=>ui.players[id] || '';
+let playerLabels=ui.players;
+const playerName=id=>playerLabels[id] || '';
 let runningPlayers=[];
 let source='apple';
 const recentShelves=new Map();
@@ -20,7 +21,7 @@ function updatePlayerButton(){
   if(playerControl.hidden)closePlayers();
 }
 function updatePlayers(running) {
-  runningPlayers=Object.keys(ui.players).filter(id=>running.includes(id));
+  runningPlayers=Object.keys(playerLabels).filter(id=>running.includes(id));
   const focused=document.activeElement.dataset?.player;
   updatePlayerButton();
   playerMenu.replaceChildren();
@@ -539,7 +540,16 @@ document.addEventListener('keydown',e=>{
 });
 window.chrome.webview.addEventListener('message',e=>{
   const x=e.data;
-  if(x.type==='runningPlayers'){updatePlayers(x.players);return;}
+  if(x.type==='runningPlayers'){
+    playerLabels=x.labels || ui.players;
+    updatePlayers(x.players);
+    if(x.labels && source && playerLabels[source]){
+      $('filter').firstChild.textContent=playerName(source);
+      playerButton.title=playerMenu.getAttribute('aria-label')+' · '+playerName(source);
+      playerButton.setAttribute('aria-label',playerButton.title);
+    }
+    return;
+  }
   if(x.type==='source'){
     source=x.source;updatePlayerButton();
     playerButton.title=playerMenu.getAttribute('aria-label')+' · '+playerName(source);

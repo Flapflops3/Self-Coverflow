@@ -12,6 +12,14 @@ With multiple supported players running, use the player button beside the pin to
 
 Windows uses the player's system media controls. If KuGou is missing, enable system playback controls in KuGou settings. On Mac, make the selected player the system Now Playing app. The universal installer includes mediaremote-adapter 0.9.0. Neither platform needs a developer ID for local playback.
 
+## Linux preview
+
+[Download the Linux preview for Debian and Ubuntu (English and Simplified Chinese)](https://github.com/Flapflops3/Self-Coverflow/releases/tag/v1.0.0-beta.6-linux.1)
+
+On a Debian-family desktop with GTK 3 and WebKitGTK 4.1, install the English or Chinese package from the directory containing it, for example `sudo apt install ./self-coverflow-en_1.0.0~beta6-1_all.deb`. Launch **Self Coverflow** from the applications menu and start playback in an MPRIS player such as VLC. Each player has its own shelf of up to 16 recently heard albums. Search those covers, switch between running players, and control their queues. Repeat modes follow the player's queue and track settings. The pin depends on the window manager. Cloud library import and synchronized lyrics are unavailable in the Linux preview.
+
+To build both editions from this branch, install `dpkg`, `python3-gi` and `gir1.2-gdkpixbuf-2.0`, then run `/usr/bin/python3 linux/build.py`. The packages are written to `dist/`. With the packages installed, the playback test uses VLC, FFmpeg, D-Bus and Xvfb: run `GDK_BACKEND=x11 dbus-run-session -- xvfb-run -a /usr/bin/python3 linux/test_playback.py en` and repeat with `zh`.
+
 ## Download (stable Beta 5)
 
 Choose your system and language. English and Simplified Chinese are separate applications.
