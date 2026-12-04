@@ -1,6 +1,8 @@
+param([switch]$LocalFiles)
 $ErrorActionPreference = 'Stop'
 $project=(Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $stage=Join-Path $project 'dist/build-windows'
+if($LocalFiles){$stage+='-local'}
 New-Item -ItemType Directory -Force -Path $stage | Out-Null
 Copy-Item -LiteralPath "$project/app","$project/locales","$PSScriptRoot/src","$PSScriptRoot/lib" -Destination $stage -Recurse -Force
 Copy-Item -Path "$PSScriptRoot/*.dll" -Destination $stage -Force
@@ -16,6 +18,18 @@ foreach ($assembly in @('System.Runtime','System.Runtime.InteropServices.Windows
 }
 Copy-Item 'lib/Shelf.UIAutomation.dll' $stage -Force
 $compilerArgs = @('/nologo','/target:winexe','/platform:x64','/reference:Shelf.UIAutomation.dll','/utf8output','/optimize+','/win32icon:app/record.ico')
+if($LocalFiles){
+    $pkg=Join-Path $project 'dist/dependencies/taglibsharp.2.3.0.nupkg'
+    New-Item -ItemType Directory -Force -Path (Split-Path $pkg) | Out-Null
+    if(!(Test-Path -LiteralPath $pkg)){Invoke-WebRequest 'https://api.nuget.org/v3-flatcontainer/taglibsharp/2.3.0/taglibsharp.2.3.0.nupkg' -OutFile $pkg}
+    if((Get-FileHash $pkg).Hash -ne '3C3F5B55988F69E0BC84DC760FEB8351FEF4D5C09A322D88462E683D334DFBFC'){throw 'TagLibSharp package hash mismatch'}
+    Add-Type -AssemblyName System.IO.Compression.FileSystem
+    $zip=[IO.Compression.ZipFile]::OpenRead($pkg)
+    try{[IO.Compression.ZipFileExtensions]::ExtractToFile($zip.GetEntry('lib/net462/TagLibSharp.dll'),(Join-Path $stage 'TagLibSharp.dll'),$true)}finally{$zip.Dispose()}
+    $compilerArgs+='/define:LOCAL_FILES'
+    $refs+='TagLibSharp.dll'
+    Copy-Item "$project/local/TagLibSharp-*.txt" "$stage/lib" -Force
+}
 $compilerArgs += $refs | ForEach-Object { "/reference:$_" }
 $sources = (Get-ChildItem src/*.cs).FullName
 & "$fx/csc.exe" @compilerArgs '/out:Self Coverflow.exe' @sources
@@ -27,6 +41,15 @@ if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 Copy-Item 'app/record.ico','app/shelf.css','app/shelf.js','app/compact.js','app/drive-sound.js','app/disc-drive.wav','locales/en/index.html','locales/en/strings.js' "$edition/app" -Force
 Copy-Item -Path 'lib/*.txt' -Destination "$edition/lib" -Force
 Copy-Item 'Microsoft.Web.WebView2.Core.dll','Microsoft.Web.WebView2.WinForms.dll','WebView2Loader.dll','Shelf.UIAutomation.dll' $edition -Force
+if($LocalFiles){
+    Copy-Item 'TagLibSharp.dll' $edition -Force
+    foreach($dir in $stage,$edition){
+        Copy-Item "$project/local/player.js" "$dir/app" -Force
+        $page=Join-Path $dir 'app/index.html'
+        $html=[IO.File]::ReadAllText($page).Replace('src="compact.js"></script>','src="compact.js"></script><script defer src="player.js"></script>')
+        [IO.File]::WriteAllText($page,$html)
+    }
+}
 } finally {
     Pop-Location
 }

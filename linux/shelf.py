@@ -18,9 +18,11 @@ from mpris import Players, describe
 
 class Shelf:
     def __init__(self, root, language):
+        local = (root / "local-files").is_file()
+        edition = "self-coverflow-local" if local else "self-coverflow"
         self.language = language
         self.page = (root / 'ui/index.html').as_uri()
-        self.config = Path(GLib.get_user_config_dir()) / 'self-coverflow' / (language + '.json')
+        self.config = Path(GLib.get_user_config_dir()) / edition / (language + '.json')
         try:
             self.prefs = json.loads(self.config.read_text())
             if not isinstance(self.prefs, dict):
@@ -47,11 +49,17 @@ class Shelf:
         manager.register_script_message_handler('shelf')
         manager.connect('script-message-received::shelf',
                         lambda _, result: self.message(result.get_js_value().to_string()))
-        edition_dir = 'self-coverflow-' + language
+        edition_dir = edition + '-' + language
         data = WebKit2.WebsiteDataManager(
             base_data_directory=str(Path(GLib.get_user_data_dir()) / edition_dir),
             base_cache_directory=str(Path(GLib.get_user_cache_dir()) / edition_dir))
         context = WebKit2.WebContext.new_with_website_data_manager(data)
+        self.files = None
+        if local:
+            from local_files import LocalFiles
+            self.files = LocalFiles(self, context)
+            self.window.connect('destroy', lambda *_: self.files.stop())
+            self.window.set_title('Self Coverflow · Local Files' if language == 'en' else '唱片架 · 本地文件')
         self.web = WebKit2.WebView(web_context=context, user_content_manager=manager)
         self.web.set_background_color(Gdk.RGBA(0, 0, 0, 0))
         self.window.add(self.web)
@@ -61,7 +69,7 @@ class Shelf:
         self.last = None
         self.idle_timer = 0
         self.resume_timer = 0
-        self.players = Players(self.sync)
+        self.players = None if local else Players(self.sync)
         self.web.connect('decide-policy', self.navigation)
         self.web.connect('load-changed', self.loaded)
         self.window.show_all()
@@ -78,7 +86,11 @@ class Shelf:
     def loaded(self, _, event):
         if event == WebKit2.LoadEvent.FINISHED:
             self.ready = True
-            self.sync()
+            if self.files:
+                self.emit('fileLibrary', tracks=[])
+                self.files.scan()
+            else:
+                self.sync()
             self.emit('size', mode=self.mode)
             self.configure()
             self.emit('pin', pinned=bool(self.prefs.get('pin')))
@@ -180,6 +192,12 @@ class Shelf:
 
     def message(self, raw):
         cmd, _, arg = raw.partition(':')
+        if self.files:
+            if cmd in ('pickFolder', 'pickFiles', 'filePlay', 'filePause', 'fileResume'):
+                self.files.command(cmd, arg)
+                return
+            if cmd not in ('shape','miniMode','miniDrag','pin','size','close','dragStart','browse'):
+                return
         if cmd == 'shape':
             self.shape(arg)
         elif cmd == 'miniMode':

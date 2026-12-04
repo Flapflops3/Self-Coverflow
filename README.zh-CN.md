@@ -8,6 +8,15 @@
 
 ![中文版唱片架界面，当前专辑居中，两侧唱片按透视排列](docs/images/shelf-zh.png)
 
+## 本地 MP3 / FLAC 播放器 · 预览版 1
+
+把自己的音乐文件放上唱片架。点击左上角「添加文件」选择 MP3 或 FLAC，也可以在右上角更多菜单中选择「添加文件夹」，连同子文件夹一起导入。双击封面即可播放，左右键切换同一张专辑里的歌曲。唱片架会记住文件位置，下次启动时重新扫描。没有内嵌封面的专辑会显示音符，没有专辑标签时使用文件夹名。这是独立安装的本地文件版，可与播放器联动版共存；此预览版尚未提供本地歌词。
+
+| 系统 | English | 简体中文 |
+| --- | --- | --- |
+| Windows x64 | [English](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-local.1/Self-Coverflow-Local-Windows-x64-en-Setup.exe) | [中文版](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-local.1/Self-Coverflow-Local-Windows-x64-zh-Setup.exe) |
+| Debian / Ubuntu | [English](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-local.1/Self-Coverflow-Local-Linux-en.deb) | [中文版](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-local.1/Self-Coverflow-Local-Linux-zh.deb) |
+
 ## 本地音乐来源
 
 同时运行多个播放器时，点击图钉旁的播放器按钮，即可从正在运行的应用中选择控制对象。唱片架会记住你的选择。在 QQ 音乐、酷狗音乐或 Spotify 桌面客户端先播放一首歌，唱片架会跟随当前封面，并在本次运行中为每个来源保留最近遇到的 16 张专辑，供翻看和搜索。播放、暂停、上下首和循环由客户端报告的能力决定。当前测试版的账号收藏、点播历史专辑和同步歌词仍由 Apple Music 提供。

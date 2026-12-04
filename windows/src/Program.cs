@@ -116,8 +116,13 @@ internal sealed partial class Shelf : Form
     public Shelf(bool verifyUI)
     {
         verify=verifyUI;
+#if LOCAL_FILES
+        source="files"; Text=Edition.Text("唱片架 · 本地文件","Self Coverflow · Local Files");
+#else
         source=verify?"apple":SavedSource();
-        Text="Self Coverflow · Apple Music"; FormBorderStyle=FormBorderStyle.None;
+        Text="Self Coverflow · Apple Music";
+#endif
+        FormBorderStyle=FormBorderStyle.None;
         AutoScaleMode=AutoScaleMode.None;
         using(var g=Graphics.FromHwnd(IntPtr.Zero)) scale=g.DpiX/96.0;
         snapDistance=(int)Math.Round(14*scale);
@@ -159,7 +164,12 @@ internal sealed partial class Shelf : Form
         Shown+=async delegate { try { await Initialize(); } catch(Exception ex) { Fail(ex); } };
         FormClosing+=delegate {
 
-            Playback.Changed=null;timer.Stop();browseTimer.Stop();windowTimer.Stop(); request++;
+#if LOCAL_FILES
+            StopFilePlayer();
+#else
+            Playback.Changed=null;
+#endif
+            timer.Stop();browseTimer.Stop();windowTimer.Stop(); request++;
             if(lyrics!=null)lyrics.Close();
             EndEmbeddedLyrics();
             SavePosition();
@@ -334,7 +344,12 @@ internal sealed partial class Shelf : Form
         core.Settings.IsZoomControlEnabled=false;
         core.Settings.AreBrowserAcceleratorKeysEnabled=false;
         core.SetVirtualHostNameToFolderMapping("shelf.local",Path.Combine(baseDir,"app"),CoreWebView2HostResourceAccessKind.DenyCors);
+#if LOCAL_FILES
+        Directory.CreateDirectory(FileCovers);
+        core.SetVirtualHostNameToFolderMapping("art.local",FileCovers,CoreWebView2HostResourceAccessKind.DenyCors);
+#else
         if(Directory.Exists(Library.Covers)) core.SetVirtualHostNameToFolderMapping("art.local",Library.Covers,CoreWebView2HostResourceAccessKind.DenyCors);
+#endif
         core.NavigationStarting+=(s,e)=> { if(e.Uri!="https://shelf.local/index.html") e.Cancel=true; };
         core.NewWindowRequested+=(s,e)=>e.Handled=true;
         core.WebMessageReceived+=async (s,e)=>{ if(e.Source!="https://shelf.local/index.html") return;
@@ -347,6 +362,10 @@ internal sealed partial class Shelf : Form
                 AnnounceDock();
                 SetDisplayMode();
                 Post(new {type="size",mode=sizeMode});
+#if LOCAL_FILES
+                Post(new{type="fileLibrary",tracks=new object[0]});
+                await StartFileLibrary();
+#else
                 if(!verify)Playback.Changed=QueueMediaUpdate;
                 Post(new {type="source",source});
                 await RefreshRunningPlayers(); await Reload(true); await PollMedia();
@@ -362,6 +381,7 @@ internal sealed partial class Shelf : Form
                     return;
                 }
                 timer.Tick+=async delegate { if(!dragging) { await RefreshRunningPlayers(); await Reload(false); await PollMedia(); } }; timer.Start();
+#endif
             } catch(Exception ex){ Fail(ex); }
         };
         core.Navigate("https://shelf.local/index.html");
@@ -512,6 +532,11 @@ internal sealed partial class Shelf : Form
 
     async Task Command(string cmd)
     {
+#if LOCAL_FILES
+        if(await FileCommand(cmd))return;
+        var action=cmd.Split(':')[0];
+        if(!new[]{"widthFrame","miniMode","miniFolded","miniDrag","shape","size","pin","close","dragStart","drag","dragEnd","browse"}.Contains(action))return;
+#endif
         if(cmd.StartsWith("widthFrame:",StringComparison.Ordinal)){
             var sample=cmd.Split(':');int id,left,right;
             if(!revealingWidth || sample.Length!=5 || !int.TryParse(sample[1],out id) || id!=widthSequence ||
@@ -977,14 +1002,18 @@ internal static class Program
     [System.Runtime.InteropServices.DllImport("user32.dll")] static extern bool SetProcessDPIAware();
     [STAThread] static void Main(string[] args)
     {
+#if !LOCAL_FILES
         if(args.Contains("--watch-music")) { AppLaunch.WatchMusic(); return; }
+#endif
         bool verify=args.Contains("--verify-ui");
         SetProcessDPIAware(); Application.EnableVisualStyles(); Application.SetCompatibleTextRenderingDefault(false);
         bool first;
         using(var m=new Mutex(true,verify?"Local\\CoverShelfUiCheck"+Edition.Suffix:AppLaunch.WidgetMutex,out first)){
             if(!first)return;
+#if !LOCAL_FILES
             if(!verify && Shelf.SavedSource()=="apple" && !args.Contains("--from-music")) try { AppLaunch.OpenMusic(); }
             catch(Exception ex) { Debug.WriteLine(ex); }
+#endif
             Application.Run(new Shelf(verify));
         }
     }

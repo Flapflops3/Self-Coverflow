@@ -245,7 +245,7 @@ window.compactShelf = (() => {
   window.addEventListener('blur',()=>finish({},true));
   new MutationObserver(()=>{if(fold)paint();}).observe(options,{attributes:true,attributeFilter:['hidden']});
   new ResizeObserver(()=>{if(fold){geometry=bounds();paint();}}).observe(main);
-  window.chrome.webview.addEventListener('message',({data:x})=>{
+  widgetEvents.addEventListener('message',({data:x})=>{
     if(x.type==='widthMotion'){widthMoving=x.active;}
     else if(x.type==='dock'){
       docked=!!x.bottom;label();

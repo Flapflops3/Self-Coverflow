@@ -1,6 +1,11 @@
 'use strict';
 const $ = id => document.getElementById(id);
-const send = value => window.chrome.webview.postMessage(value);
+const send = value => {
+  if (!window.filesPlayer?.command(value)) window.chrome.webview.postMessage(value);
+};
+const widgetEvents = new EventTarget();
+window.chrome.webview.addEventListener('message', e => widgetEvents.dispatchEvent(new MessageEvent('message', {data:e.data})));
+const externalQueue = () => source !== 'apple' && source !== 'files';
 const stage = $('stage'), covers = $('covers');
 const nodes = new Map();
 const repeatButton = $('repeat');
@@ -70,7 +75,7 @@ repeatButton.disabled = true;
 let transportBusy = false;
 function updateAlbumTransport() {
   const mode = media.repeatMode || 'off';
-  const queue=source!=='apple';
+  const queue=externalQueue();
   const label = mode === 'one' ? ui.repeatOne : mode === 'album' ? (queue?ui.queueRepeat:ui.repeatAlbum) : (queue?ui.queueOff:ui.repeatOff);
   repeatButton.dataset.mode = mode;
   repeatButton.title = label;
@@ -184,7 +189,7 @@ function rollTo(target,following) {
 
 function currentAlbum() {
   if (!media.available || !media.title) return null;
-  if(source!=='apple'){
+  if(externalQueue()){
     const title=media.album || media.title,artist=media.albumArtist || media.artist || '';
     return {id:JSON.stringify([source,title,artist]),title,artist,temporary:true};
   }
@@ -268,6 +273,7 @@ function updateList(preserve,initialFocus=false) {
   draw();follow();
 }
 function toggleFilter() {
+  if(source==='files'){send('pickFiles');return;}
   searchSelection=null;
   mode = mode === 'all' ? 'favorites' : 'all';
   localStorage.setItem('scope', mode); $('options').hidden = true; browsing(); updateList(false);
@@ -376,7 +382,7 @@ lookup.addEventListener('focusout',()=>queueMicrotask(()=>{if(!lookup.contains(d
 document.addEventListener('pointerdown',e=>{if(!lookup.contains(e.target))hideSearch();});
 function openSelected(selected=visible[index]) {
   if(!selected || window.compactShelf?.locksAlbums)return;
-  if(source!=='apple'){
+  if(externalQueue()){
     if(selected.id!==currentAlbum()?.id){notice(ui.localReplay);return;}
     if(media.playing || !media.canPlay)return;
   }
@@ -392,6 +398,10 @@ function draw() {
   $('counter').textContent = length ? String(displayed + 1).padStart(2, '0') + ' / ' + length : '0 / 0';
   $('album').textContent = a ? a.title : !source?ui.noPlayers:source!=='apple'?ui.waitingPlayer:(mode === 'favorites' ? ui.noFavorites : ui.empty);
   $('artist').textContent = a ? a.artist || ui.unknown : !source?'':source!=='apple'?(media.hint || ui.localHint):(mode === 'favorites' ? ui.browseAll : ui.add);
+  if(!a && source==='files'){
+    $('album').textContent=window.filesPlayer.copy.empty;
+    $('artist').textContent=window.filesPlayer.copy.hint;
+  }
   $('album').title = $('album').textContent; $('artist').title = $('artist').textContent;
   const keep = new Set();posed=[];
   const left=Math.min(radius,Math.floor((length-1)/2)),right=Math.min(radius,length-1-left);
@@ -609,7 +619,7 @@ document.addEventListener('keydown',e=>{
     else{$('options').hidden=true;browsing();}
   }else return;e.preventDefault();
 });
-window.chrome.webview.addEventListener('message',e=>{
+widgetEvents.addEventListener('message',e=>{
   const x=e.data;
   if(x.type==='runningPlayers'){
     playerLabels=x.labels || ui.players;
@@ -627,7 +637,7 @@ window.chrome.webview.addEventListener('message',e=>{
     playerButton.setAttribute('aria-label',playerButton.title);
     for(const row of playerMenu.children)row.setAttribute('aria-checked',String(row.dataset.player===source));
     document.body.classList.toggle('local-source',source!=='apple');
-    $('filter').disabled=source!=='apple';
+    $('filter').disabled=externalQueue();
     endPending();hideSearch();searchSelection=null;all=recentShelves.get(source)||[];media={};transportBusy=false;
     searchIndex=all.map(album=>({album,title:searchable(album.title),artist:searchable(album.artist)}));
     updateList(false);status();
@@ -641,7 +651,7 @@ window.chrome.webview.addEventListener('message',e=>{
     if(!all.length){$('album').textContent=ui.libraryError;$('artist').textContent=x.message;}
     notice(x.message);
   }else if(x.type==='media'){const first=!media.title,previous=media;media=x.state;
-    if(source!=='apple'){
+    if(externalQueue()){
       const item=currentAlbum();
       if(item){
         const existing=all.find(a=>a.id===item.id);

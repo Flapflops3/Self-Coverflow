@@ -3,6 +3,7 @@ import base64
 import shutil
 import subprocess
 import tempfile
+import sys
 from pathlib import Path
 
 import gi
@@ -13,14 +14,19 @@ ROOT = Path(__file__).resolve().parents[1]
 VERSION = '1.0.0~beta7-1'
 
 
-def build(stage, lang):
-    package = 'self-coverflow-' + lang
+def build(stage, lang, local=False):
+    version = '1.0.0~local1-1' if local else VERSION
+    package = 'self-coverflow-local-' + lang if local else 'self-coverflow-' + lang
     resources = stage / 'usr/share' / package
     ui = resources / 'ui'
     ui.mkdir(parents=True)
     for name in ('shelf.py', 'mpris.py'):
         shutil.copyfile(ROOT / 'linux' / name, resources / name)
     (resources / 'edition').write_text(lang)
+    if local:
+        (resources / 'local-files').touch()
+        shutil.copyfile(ROOT / 'local/player.js', ui / 'player.js')
+        shutil.copyfile(ROOT / 'linux/local_files.py', resources / 'local_files.py')
     app = ROOT / 'app'
     localized = ROOT / 'locales/en' if lang == 'en' else app
     for name in ('shelf.css', 'shelf.js', 'compact.js'):
@@ -28,8 +34,10 @@ def build(stage, lang):
     shutil.copyfile(localized / 'strings.js', ui / 'strings.js')
     shutil.copyfile(ROOT / 'mac/bridge.js', ui / 'bridge.js')
     html = (localized / 'index.html').read_text()
-    html = html.replace('https://art.local', 'https: http:').replace('https://shelf.local/disc-drive.wav', 'data:')
+    html = html.replace('https://art.local', 'shelf-art:' if local else 'https: http:').replace('https://shelf.local/disc-drive.wav', 'data:')
     html = html.replace('<script defer src="strings.js">', '<script defer src="bridge.js"></script><script defer src="strings.js">')
+    if local:
+        html = html.replace('src="compact.js"></script>', 'src="compact.js"></script><script defer src="player.js"></script>')
     (ui / 'index.html').write_text(html)
     wav = base64.b64encode((app / 'disc-drive.wav').read_bytes()).decode()
     sound = (app / 'drive-sound.js').read_text().replace("fetch('disc-drive.wav')", "fetch('data:audio/wav;base64," + wav + "')")
@@ -42,16 +50,20 @@ def build(stage, lang):
     entry = stage / 'usr/share/applications' / (package + '.desktop')
     entry.parent.mkdir(parents=True)
     title = 'Self Coverflow' if lang == 'en' else '唱片架（中文版）'
+    if local:
+        title = 'Self Coverflow · Local Files' if lang == 'en' else '唱片架 · 本地文件'
     entry.write_text(f'[Desktop Entry]\nType=Application\nName={title}\nExec={package}\n'
                      f'Icon=/usr/share/{package}/icon.png\nTerminal=false\nCategories=AudioVideo;Audio;Player;\n')
     control = stage / 'DEBIAN/control'
     control.parent.mkdir()
-    control.write_text(f'Package: {package}\nVersion: {VERSION}\nArchitecture: all\n'
+    extra = ', python3-mutagen, gir1.2-gstreamer-1.0, gstreamer1.0-plugins-base, gstreamer1.0-plugins-good, gstreamer1.0-pulseaudio | gstreamer1.0-alsa' if local else ''
+    source = 'local MP3 and FLAC files' if local else 'MPRIS music players'
+    control.write_text(f'Package: {package}\nVersion: {version}\nArchitecture: all\n'
                        'Maintainer: Flapflops3\nSection: sound\nPriority: optional\n'
-                       'Depends: python3 (>= 3.9), python3-gi, python3-gi-cairo, gir1.2-gtk-3.0, gir1.2-webkit2-4.1 (>= 2.40)\n'
+                       f'Depends: python3 (>= 3.9), python3-gi, python3-gi-cairo, gir1.2-gtk-3.0, gir1.2-webkit2-4.1 (>= 2.40){extra}\n'
                        'Homepage: https://github.com/Flapflops3/Self-Coverflow\n'
-                       f'Description: Cover Flow desktop shelf for MPRIS music players ({lang})\n')
-    output = ROOT / 'dist' / f'{package}_{VERSION}_all.deb'
+                       f'Description: Cover Flow desktop shelf for {source} ({lang})\n')
+    output = ROOT / 'dist' / (f'Self-Coverflow-Local-Linux-{lang}.deb' if local else f'{package}_{version}_all.deb')
     output.parent.mkdir(exist_ok=True)
     subprocess.run(['dpkg-deb', '--root-owner-group', '--build', str(stage), str(output)], check=True)
 
@@ -59,4 +71,4 @@ def build(stage, lang):
 if __name__ == '__main__':
     for edition in ('en', 'zh'):
         with tempfile.TemporaryDirectory() as stage:
-            build(Path(stage), edition)
+            build(Path(stage), edition, "--local" in sys.argv)
