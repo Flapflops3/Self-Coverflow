@@ -12,10 +12,12 @@
 
 把自己的音乐文件放上唱片架。点击左上角「添加文件」选择 MP3 或 FLAC，也可以在右上角更多菜单中选择「添加文件夹」，连同子文件夹一起导入。双击封面即可播放，左右键切换同一张专辑里的歌曲。唱片架会记住文件位置，下次启动时重新扫描。没有内嵌封面的专辑会显示音符，没有专辑标签时使用文件夹名。这是独立安装的本地文件版，可与播放器联动版共存；此预览版尚未提供本地歌词。
 
-| 系统 | English | 简体中文 |
-| --- | --- | --- |
-| Windows x64 | [English](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-local.1/Self-Coverflow-Local-Windows-x64-en-Setup.exe) | [中文版](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-local.1/Self-Coverflow-Local-Windows-x64-zh-Setup.exe) |
-| Debian / Ubuntu | [English](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-local.1/Self-Coverflow-Local-Linux-en.deb) | [中文版](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-local.1/Self-Coverflow-Local-Linux-zh.deb) |
+| 平台 | 语言 | GitHub 直链 | 夸克网盘 | 提取码 |
+| --- | --- | --- | --- | --- |
+| Windows x64 | 简体中文 | [下载](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-local.1/Self-Coverflow-Local-Windows-x64-zh-Setup.exe) | [夸克下载](https://pan.quark.cn/s/33acceb9b058) | `a9L6` |
+| Windows x64 | English | [下载](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-local.1/Self-Coverflow-Local-Windows-x64-en-Setup.exe) | [夸克下载](https://pan.quark.cn/s/a4e621403d88) | `Xsj6` |
+| Debian / Ubuntu | 简体中文 | [下载](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-local.1/Self-Coverflow-Local-Linux-zh.deb) | [夸克下载](https://pan.quark.cn/s/8cf2b2484442) | `2kVj` |
+| Debian / Ubuntu | English | [下载](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-local.1/Self-Coverflow-Local-Linux-en.deb) | [夸克下载](https://pan.quark.cn/s/96a5cee26aaa) | `jDkd` |
 
 ## 本地音乐来源
 

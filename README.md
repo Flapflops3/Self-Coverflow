@@ -12,10 +12,12 @@ Self Coverflow is a white **Cover Flow desktop album widget**. On Windows and ma
 
 Play your own music directly from the shelf. Choose **Add files…** at the top left, or **Add a folder…** in the menu to include its subfolders. Double-click a cover to play the album. The arrows move between tracks on that album. The shelf remembers the selected paths and scans them again at launch. Albums without embedded artwork get a music-note cover. Untagged files use the folder name as the album. This edition installs alongside the desktop-player integration and has its own library. Local lyrics are not supported in this preview.
 
-| Platform | English | 简体中文 |
-| --- | --- | --- |
-| Windows x64 | [English](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-local.1/Self-Coverflow-Local-Windows-x64-en-Setup.exe) | [中文版](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-local.1/Self-Coverflow-Local-Windows-x64-zh-Setup.exe) |
-| Debian / Ubuntu | [English](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-local.1/Self-Coverflow-Local-Linux-en.deb) | [中文版](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-local.1/Self-Coverflow-Local-Linux-zh.deb) |
+| Platform | Language | GitHub download | Quark mirror | Access code |
+| --- | --- | --- | --- | --- |
+| Windows x64 | 简体中文 | [Download](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-local.1/Self-Coverflow-Local-Windows-x64-zh-Setup.exe) | [Quark](https://pan.quark.cn/s/33acceb9b058) | `a9L6` |
+| Windows x64 | English | [Download](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-local.1/Self-Coverflow-Local-Windows-x64-en-Setup.exe) | [Quark](https://pan.quark.cn/s/a4e621403d88) | `Xsj6` |
+| Debian / Ubuntu | 简体中文 | [Download](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-local.1/Self-Coverflow-Local-Linux-zh.deb) | [Quark](https://pan.quark.cn/s/8cf2b2484442) | `2kVj` |
+| Debian / Ubuntu | English | [Download](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-local.1/Self-Coverflow-Local-Linux-en.deb) | [Quark](https://pan.quark.cn/s/96a5cee26aaa) | `jDkd` |
 
 ## Local music sources
 
