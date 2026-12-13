@@ -4,7 +4,9 @@
 
 Browse albums by their covers, double-click one to play it and pull up the lyrics without leaving your desktop
 
-![Self Coverflow with Tidal Forms at the centre of the shelf](docs/images/shelf-en.png)
+[![Self Coverflow with Tidal Forms at the centre of the shelf](docs/images/shelf-en.png)](https://youtu.be/A26_zEa_ttM)
+
+[Watch the demo · Album search, taskbar controls and synced lyrics](https://youtu.be/A26_zEa_ttM) · [Explore Paperfold, the tool behind the manual](https://github.com/Flapflops3/Paperfold)
 
 ## Download Beta 8
 
