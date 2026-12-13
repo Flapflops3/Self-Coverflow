@@ -44,7 +44,35 @@ internal sealed class LyricsPane : Form
     DateTime revealStart,manualUntil;
     protected override bool ShowWithoutActivation {get{return true;}}
     internal bool Coupled {get{return attached;}}
+    internal object FoldPreview(){
+        return new {type="foldPreview",lines,first,key=SheetKey};
+    }
     internal bool IsPinned {get{return Desktop.IsTopmost(Handle);}}
+    internal readonly Button PinButton=new Button();
+    internal readonly Button BottomButton=new Button();
+    readonly ToolTip pinTip=new ToolTip();
+    bool pinSelected;
+    void PaintPin(object sender,PaintEventArgs e){
+        var g=e.Graphics;
+        g.SmoothingMode=System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+        var state=g.Save();
+        g.TranslateTransform(PinButton.Width/2f,PinButton.Height/2f);
+        if(pinSelected)using(var bg=new SolidBrush(Color.FromArgb(234,241,255)))
+            g.FillEllipse(bg,-PinButton.Width/2f,-PinButton.Height/2f,PinButton.Width-1,PinButton.Height-1);
+        g.RotateTransform(35);
+        g.ScaleTransform(scale*.75f,scale*.75f);
+        var ink=pinSelected?Color.FromArgb(36,92,181):Color.FromArgb(119,119,126);
+        using(var pen=new Pen(ink,1.65f)){
+            pen.LineJoin=System.Drawing.Drawing2D.LineJoin.Round;
+            pen.StartCap=pen.EndCap=System.Drawing.Drawing2D.LineCap.Round;
+            var outline=new[]{new PointF(-4,-8.5f),new PointF(4,-8.5f),new PointF(2.7f,-5.5f),new PointF(2.7f,-1.4f),
+                new PointF(5.5f,1.9f),new PointF(5.5f,3.1f),new PointF(-5.5f,3.1f),new PointF(-5.5f,1.9f),
+                new PointF(-2.7f,-1.4f),new PointF(-2.7f,-5.5f)};
+            if(pinSelected)using(var brush=new SolidBrush(ink))g.FillPolygon(brush,outline);
+            g.DrawPolygon(pen,outline);g.DrawLine(pen,0,3,0,9);
+        }
+        g.Restore(state);
+    }
     internal LyricsPane(Func<Rectangle> shelf,double dpiScale,bool reduced)
     {
         shelfBounds=shelf;scale=(float)dpiScale;reduce=reduced;
@@ -55,6 +83,36 @@ internal sealed class LyricsPane : Form
         var area=Screen.FromRectangle(shelf()).WorkingArea;
         if(area.Bottom-shelf().Bottom<Math.Min(Px(210),shelf().Top-area.Top))edge="top";
         SetBoundsFromShelf();
+        PinButton.FlatStyle=FlatStyle.Flat;PinButton.FlatAppearance.BorderSize=0;
+        PinButton.BackColor=Color.White;PinButton.Cursor=Cursors.Hand;
+        PinButton.FlatAppearance.MouseOverBackColor=Color.FromArgb(242,242,245);
+        PinButton.SetBounds(Width-Px(65),Px(6),Px(28),Px(28));
+        PinButton.Anchor=AnchorStyles.Right|AnchorStyles.Top;
+        PinButton.Paint+=PaintPin;Controls.Add(PinButton);
+#if !LOCAL_FILES
+        BottomButton.FlatStyle=FlatStyle.Flat;BottomButton.FlatAppearance.BorderSize=0;
+        BottomButton.BackColor=Color.White;BottomButton.Cursor=Cursors.Hand;
+        BottomButton.FlatAppearance.MouseOverBackColor=Color.White;
+        BottomButton.FlatAppearance.MouseDownBackColor=Color.White;
+        BottomButton.SetBounds(Width-Px(94),Px(7),Px(26),Px(26));
+        BottomButton.Anchor=AnchorStyles.Right|AnchorStyles.Top;
+        BottomButton.AccessibleName=Edition.Text("缩至任务栏","Minimize to Bottom");
+        pinTip.SetToolTip(BottomButton,BottomButton.AccessibleName);
+        BottomButton.Paint+=delegate(object sender,PaintEventArgs e){
+            var g=e.Graphics;g.SmoothingMode=System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+            bool hover=BottomButton.ClientRectangle.Contains(BottomButton.PointToClient(Cursor.Position));
+            float w=BottomButton.Width-1,d=Px(6),mid=w/2;
+            using(var path=new System.Drawing.Drawing2D.GraphicsPath())
+            using(var bg=new SolidBrush(hover?Color.FromArgb(233,233,238):Color.FromArgb(241,241,243)))
+            using(var pen=new Pen(Color.FromArgb(72,72,78),Px(2))){
+                path.AddArc(0,0,d,d,180,90);path.AddArc(w-d,0,d,d,270,90);
+                path.AddArc(w-d,w-d,d,d,0,90);path.AddArc(0,w-d,d,d,90,90);
+                path.CloseFigure();g.FillPath(bg,path);
+                g.DrawLine(pen,mid-Px(6),mid,mid+Px(6),mid);
+            }
+        };
+        Controls.Add(BottomButton);
+#endif
         poll.Tick+=async delegate{await UpdateText();};
         slide.Tick+=delegate{
             reveal=reduce?1:1-Math.Pow(1-Math.Min(1,(DateTime.UtcNow-revealStart).TotalMilliseconds/230),3);
@@ -70,8 +128,9 @@ internal sealed class LyricsPane : Form
     }
     int Px(int value){return (int)Math.Round(value*scale);}
     internal void Start(bool pinned,Form shelfOwner){
-        publish=null;measuredWidth=-1;
-        revealStart=DateTime.UtcNow;reveal=reduce?1:.02;SetBoundsFromShelf();
+        bool restoring=publish!=null;
+        publish=null;measuredWidth=-1;PositionFoldHeader(0);
+        revealStart=DateTime.UtcNow.AddMilliseconds(restoring?-230:0);reveal=reduce||restoring?1:.02;SetBoundsFromShelf();
         Show();SetMode(pinned,shelfOwner);ShowRequested();slide.Start();poll.Start();var pending=UpdateText();
     }
     internal void ShowRequested(){
@@ -86,6 +145,9 @@ internal sealed class LyricsPane : Form
     internal void SetMode(bool pinned,Form shelfOwner){
         Owner=shelfOwner;
         Desktop.SetPinned(Handle,pinned);
+        pinSelected=pinned;
+        PinButton.AccessibleName=pinned?Edition.Text("取消置顶","Unpin window"):Edition.Text("置顶","Pin on top");
+        pinTip.SetToolTip(PinButton,PinButton.AccessibleName);PinButton.Invalidate();
         if(attached)SetBoundsFromShelf();
     }
     Rectangle At(string side,Rectangle shelf)
@@ -101,20 +163,29 @@ internal sealed class LyricsPane : Form
         return new Rectangle(x,y,w,h);
     }
     Rectangle? foldOrigin;
+    int headerLift;
+    void PositionFoldHeader(double t){
+        headerLift=(int)Math.Round(Px(40)*t);
+        PinButton.Location=new Point(Width-Px(65)+(int)Math.Round(Px(28)*t),Px(6)+(int)Math.Round(Px(2)*t));
+        if(BottomButton.Parent!=null)BottomButton.Top=Px(7)-headerLift;
+    }
     internal void FollowFold(Rectangle shelf,int top,int panelWidth,Region shelfOutline){
         if(top<=0){
             Region=null;
             if(foldOrigin.HasValue){
                 Desktop.Place(Handle,foldOrigin.Value);foldOrigin=null;SetBoundsFromShelf();
+                PositionFoldHeader(0);Invalidate();
             }
             return;
         }
         if(!Visible)return;
         if(!foldOrigin.HasValue)foldOrigin=Desktop.Bounds(Handle);
         var origin=foldOrigin.Value;
-        double t=Math.Min(1,(double)top/Math.Max(1,shelf.Height-Px(61)));
-        int width=(int)Math.Round(origin.Width+(Math.Min(origin.Width,panelWidth)-origin.Width)*t);
-        int height=(int)Math.Round(origin.Height+(shelf.Height-Px(69)-origin.Height)*t);
+        // Match the actual Mini rail and its 8 px top inset at the handoff.
+        double t=Math.Min(1,(double)top/Math.Max(1,shelf.Height-Px(101)));
+        t=t*t*(3-2*t);
+        int width=(int)Math.Round(origin.Width+(Math.Min(Px(344),shelf.Width-Px(14))-origin.Width)*t);
+        int height=(int)Math.Round(origin.Height+(shelf.Height-Px(109)-origin.Height)*t);
         int x=(int)Math.Round(origin.X+(shelf.X+(shelf.Width-width)/2-origin.X)*t);
         int bottom=origin.Bottom+top+(int)Math.Round((shelf.Top-origin.Bottom)*t);
         var next=new Rectangle(x,bottom-height,width,height);
@@ -129,7 +200,7 @@ internal sealed class LyricsPane : Form
             Region=exposed;
         }
         Desktop.Place(Handle,next);
-        measuredWidth=-1;Invalidate();
+        PositionFoldHeader(t);Invalidate();
     }
     internal void SetBoundsFromShelf(){
         if(!attached || moving || foldOrigin.HasValue)return;
@@ -181,11 +252,16 @@ internal sealed class LyricsPane : Form
     }
     void MeasureLines(){
         if(measuredWidth==Width)return;
+        float anchor=first>=0 && first<offsets.Length?offsets[first]:0;
         using(var g=CreateGraphics()){
             offsets=new float[lines.Length+1];
             for(int i=0;i<lines.Length;i++)offsets[i+1]=offsets[i]+g.MeasureString(lines[i],verse,Math.Max(10,Width-Px(40)),format).Height+Px(9);
         }
         measuredWidth=Width;
+        if(foldOrigin.HasValue && first>=0 && first<lines.Length){
+            float delta=offsets[first]-anchor;
+            scroll+=delta;target+=delta;
+        }
     }
     void ScrollTo(int i){
         target=i>=0 && i<lines.Length?offsets[i]:0;
@@ -196,18 +272,20 @@ internal sealed class LyricsPane : Form
         g.TextRenderingHint=System.Drawing.Text.TextRenderingHint.ClearTypeGridFit;
         if(heading==null)return;
         string title=Edition.Text("歌词","Lyrics");
-        g.DrawString(title,heading,Brushes.Black,Px(17),Px(8));
+        g.DrawString(title,heading,Brushes.Black,Px(17),Px(8)-headerLift);
         float sx=Px(19)+g.MeasureString(title,heading).Width;
-        TextRenderer.DrawText(g,song,small,new Rectangle((int)sx,Px(8),Math.Max(2,Width-(int)sx-Px(42)),Px(23)),Color.DimGray,TextFormatFlags.EndEllipsis|TextFormatFlags.VerticalCenter|TextFormatFlags.SingleLine);
-        g.DrawString("×",heading,Brushes.DimGray,Width-Px(29),Px(8));
+        int end=BottomButton.Parent==null?PinButton.Left:BottomButton.Left;
+        TextRenderer.DrawText(g,song,small,new Rectangle((int)sx,Px(8)-headerLift,Math.Max(2,end-(int)sx-Px(6)),Px(23)),Color.DimGray,TextFormatFlags.EndEllipsis|TextFormatFlags.VerticalCenter|TextFormatFlags.SingleLine);
+        g.DrawString("×",heading,Brushes.DimGray,Width-Px(29),Px(8)-headerLift);
         g.DrawRectangle(Pens.Gainsboro,0,0,Math.Max(0,Width-1),Math.Max(0,Height-1));
-        g.SetClip(new Rectangle(1,Px(40),Math.Max(1,Width-2),Math.Max(1,Height-Px(41))));
-        if(lines.Length==0){g.DrawString(Edition.Text("当前歌曲暂无可用歌词","No lyrics available for this song"),small,Brushes.Gray,Px(18),Px(50));return;}
+        int clip=Px(40)-(int)Math.Round(.6*headerLift);
+        g.SetClip(new Rectangle(1,clip,Math.Max(1,Width-2),Math.Max(1,Height-clip-1)));
+        if(lines.Length==0){g.DrawString(Edition.Text("当前歌曲暂无可用歌词","No lyrics available for this song"),small,Brushes.Gray,Px(18),clip+Px(10));return;}
         MeasureLines();
         for(int i=0;i<lines.Length;i++){
-            float y=Px(42)+offsets[i]-scroll;
+            float y=clip+Px(2)+(offsets[i]-scroll)*(1f-.055f*headerLift/Px(40));
             if(y>Height)break;
-            if(y+offsets[i+1]-offsets[i]<Px(40))continue;
+            if(y+offsets[i+1]-offsets[i]<clip)continue;
             g.DrawString(lines[i],verse,i==first?Brushes.Black:Brushes.DimGray,new RectangleF(Px(18),y,Math.Max(1,Width-Px(40)),offsets[i+1]-offsets[i]),format);
         }
     }
@@ -267,5 +345,5 @@ internal sealed class LyricsPane : Form
         moving=false;Capture=false;if(attached)SetBoundsFromShelf();
     }
     protected override void OnMouseCaptureChanged(EventArgs e){base.OnMouseCaptureChanged(e);if(!Capture && moving){moving=false;SetBoundsFromShelf();}}
-    protected override void Dispose(bool disposing){if(disposing){if(heading!=null)heading.Dispose();if(verse!=null)verse.Dispose();if(small!=null)small.Dispose();if(format!=null)format.Dispose();}base.Dispose(disposing);}
+    protected override void Dispose(bool disposing){if(disposing){pinTip.Dispose();if(heading!=null)heading.Dispose();if(verse!=null)verse.Dispose();if(small!=null)small.Dispose();if(format!=null)format.Dispose();}base.Dispose(disposing);}
 }

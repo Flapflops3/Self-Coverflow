@@ -11,11 +11,11 @@ gi.require_version('GdkPixbuf', '2.0')
 from gi.repository import GdkPixbuf
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = '1.0.0~beta7-1'
+VERSION = '1.0.0~beta8-1'
 
 
 def build(stage, lang, local=False):
-    version = '1.0.0~local1-1' if local else VERSION
+    version = '1.0.0~local2-1' if local else VERSION
     package = 'self-coverflow-local-' + lang if local else 'self-coverflow-' + lang
     resources = stage / 'usr/share' / package
     ui = resources / 'ui'

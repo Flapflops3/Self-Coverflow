@@ -12,9 +12,9 @@
 [Setup]
 AppId=io.github.flapflops3.selfcoverflow.{#Edition}
 AppName=Self Coverflow
-AppVersion=1.0.0-beta.7
-VersionInfoVersion=1.0.0.7
-AppVerName=Self Coverflow 1.0 Beta 7 · {#EditionName}
+AppVersion=1.0.0-beta.8
+VersionInfoVersion=1.0.0.8
+AppVerName=Self Coverflow 1.0 Beta 8 · {#EditionName}
 AppPublisher=Flapflops3
 AppPublisherURL=https://github.com/Flapflops3/Self-Coverflow
 AppSupportURL=https://github.com/Flapflops3/Self-Coverflow/issues
@@ -65,6 +65,7 @@ Name: "desktop"; Description: "{cm:CreateDesktopIcon}"; Flags: unchecked
 Name: "follow"; Description: "{code:FollowLabel}"; Flags: unchecked
 
 [Files]
+Source: "wordmark.bmp"; Flags: dontcopy
 Source: "{#SourceDir}\Self Coverflow.exe"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#SourceDir}\*.dll"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#SourceDir}\app\*"; DestDir: "{app}\app"; Flags: ignoreversion recursesubdirs
@@ -129,8 +130,17 @@ begin
   if Bold then begin Result.Font.Style:=[fsBold];Result.Font.Size:=12; end;
 end;
 procedure InitializeWizard;
+var
+  Brand: TBitmapImage;
 begin
-  WizardForm.WelcomeLabel1.Font.Size:=24;
+  WizardForm.WelcomeLabel1.Visible:=False;
+  ExtractTemporaryFile('wordmark.bmp');
+  Brand:=TBitmapImage.Create(WizardForm);
+  Brand.Parent:=WizardForm.WelcomeLabel1.Parent;
+  Brand.Bitmap.LoadFromFile(ExpandConstant('{tmp}\wordmark.bmp'));
+  Brand.Stretch:=True;
+  Brand.SetBounds(WizardForm.WelcomeLabel1.Left,WizardForm.WelcomeLabel1.Top+ScaleY(4),
+    ScaleX(245),ScaleX(245)*Brand.Bitmap.Height div Brand.Bitmap.Width);
   WizardForm.FinishedHeadingLabel.Font.Size:=22;
   CheckPage:=CreateCustomPage(wpWelcome,L('Prepare your music library','准备音乐资料库'),L('Two components bring the shelf to life.','确认以下两项，即可开始使用。'));
   LabelAt(4,'Apple Music',True);

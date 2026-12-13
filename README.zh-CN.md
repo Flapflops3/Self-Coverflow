@@ -1,79 +1,85 @@
-# 唱片架 · Self Coverflow
+# Self Coverflow 唱片架
 
-[English](README.md) · [版本发布](https://github.com/Flapflops3/Self-Coverflow/releases)
+[English](README.md) · [Beta 8 更新说明](https://github.com/Flapflops3/Self-Coverflow/releases/tag/v1.0.0-beta.8) · [历史版本](https://github.com/Flapflops3/Self-Coverflow/releases)
 
-唱片架是一个白色的 **Cover Flow 桌面插件**。在 Windows 和 macOS 上，可以翻看 Apple Music 资料库，双击封面播放专辑，也可以把唱片架置顶或铺满副屏。**Linux 预览版**会把你在 VLC 等支持 MPRIS 的本地播放器里听过的专辑陈列在架上。
+把专辑封面排在桌面上，左右滑动选唱片，双击播放。想看歌词时，把封面往上一拉
 
-**Beta 7 · 迷你唱片架。** 把 Classic 贴到桌面底边，向下拉顶部横线。边框碰到封面后，唱片架收成贴边的播放条。沿底边拖动可以换位置，点控制栏展开歌词，上拉三个点回到 Classic。同步歌词需要播放器提供相应支持。
+![白色桌面唱片架，当前专辑位于中央](docs/images/shelf-zh.png)
 
-![中文版唱片架界面，当前专辑居中，两侧唱片按透视排列](docs/images/shelf-zh.png)
+## 下载 Beta 8
 
-## 本地 MP3 / FLAC 播放器 · 预览版 1
+按系统和界面语言选一个 ZIP，完整解压后再安装。每个包都带播放器安装程序、交互说明书和两份 PDF
 
-把自己的音乐文件放上唱片架。点击左上角「添加文件」选择 MP3 或 FLAC，也可以在右上角更多菜单中选择「添加文件夹」，连同子文件夹一起导入。双击封面即可播放，左右键切换同一张专辑里的歌曲。唱片架会记住文件位置，下次启动时重新扫描。没有内嵌封面的专辑会显示音符，没有专辑标签时使用文件夹名。这是独立安装的本地文件版，可与播放器联动版共存；此预览版尚未提供本地歌词。
+| 系统 | 中文版 | 英文版 | 安装格式 |
+| --- | --- | --- | --- |
+| Windows 10 / 11 · x64 | [简体中文](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.8/Self-Coverflow-Windows-x64-zh-CN.zip) | [English](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.8/Self-Coverflow-Windows-x64-en.zip) | EXE |
+| macOS · 通用测试版 | [简体中文](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.8/Self-Coverflow-macOS-Universal-Test-zh-CN.zip) | [English](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.8/Self-Coverflow-macOS-Universal-Test-en.zip) | PKG |
+| Debian / Ubuntu | [简体中文](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.8/Self-Coverflow-Linux-Debian-zh-CN.zip) | [English](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.8/Self-Coverflow-Linux-Debian-en.zip) | DEB |
 
-| 平台 | 语言 | GitHub 直链 | 夸克网盘 | 提取码 |
-| --- | --- | --- | --- | --- |
-| Windows x64 | 简体中文 | [下载](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-local.1/Self-Coverflow-Local-Windows-x64-zh-Setup.exe) | [夸克下载](https://pan.quark.cn/s/33acceb9b058) | `a9L6` |
-| Windows x64 | English | [下载](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-local.1/Self-Coverflow-Local-Windows-x64-en-Setup.exe) | [夸克下载](https://pan.quark.cn/s/a4e621403d88) | `Xsj6` |
-| Debian / Ubuntu | 简体中文 | [下载](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-local.1/Self-Coverflow-Local-Linux-zh.deb) | [夸克下载](https://pan.quark.cn/s/8cf2b2484442) | `2kVj` |
-| Debian / Ubuntu | English | [下载](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-local.1/Self-Coverflow-Local-Linux-en.deb) | [夸克下载](https://pan.quark.cn/s/96a5cee26aaa) | `jDkd` |
+**macOS 仅供测试**　这次更新了界面，原生程序沿用 Beta 7 通用版，适用于 Intel 和 Apple 芯片。安装包未签名、未经 Apple 公证，尚未在 Mac 上验证安装和播放。如果系统阻止打开，请保留系统安全设置
 
-## 本地音乐来源
+[下载 SHA-256 校验清单](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.8/SHA256SUMS.txt) · GitHub 自动生成的 Source code 仅供开发使用
 
-同时运行多个播放器时，点击图钉旁的播放器按钮，即可从正在运行的应用中选择控制对象。唱片架会记住你的选择。在 QQ 音乐、酷狗音乐或 Spotify 桌面客户端先播放一首歌，唱片架会跟随当前封面，并在本次运行中为每个来源保留最近遇到的 16 张专辑，供翻看和搜索。播放、暂停、上下首和循环由客户端报告的能力决定。当前测试版的账号收藏、点播历史专辑和同步歌词仍由 Apple Music 提供。
+## 解压后，应该打开哪个文件？
 
-Windows 通过系统媒体控件连接。酷狗需要在「设置 → 常规设置 → 播放」中开启系统播放控件。Mac 请让所选播放器成为系统「正在播放」来源，安装包已包含 mediaremote-adapter 0.9.0。本地联动无需开发者凭据。
+- **平时用音乐软件听歌**　打开「播放器联动版」。Windows 中文版运行 `Self-Coverflow-Windows-x64-zh-Setup.exe`，跟随向导安装。这个测试版尚未签名，首次安装缺少 WebView2 时需要联网。Apple Music 可选
+- **想直接播放电脑里的歌**　Windows 和 Linux 另附「本地文件版」Preview 2。安装后点「添加文件」或「添加文件夹」导入 MP3、FLAC。它会记住文件路径，资料库与联动版分开，暂不支持本地歌词
+- **想先看用法**　打开「说明书」文件夹。Windows 可以直接运行「说明书阅读器（免安装）」，也可以用「说明书阅读器安装程序」装到开始菜单。阅读器只用于看说明书
 
-## Linux 预览版
+Mac 用户打开「播放器联动版」里的 PKG，首次使用时按系统提示授权控制「音乐」。Debian 和 Ubuntu 用户用系统软件安装器打开所选版本的 DEB，联动版使用 MPRIS，需要 GTK 3 和 WebKitGTK 4.1，测试环境为 X11
 
-[下载 Debian / Ubuntu 预览版（中文和英文独立安装包）](https://github.com/Flapflops3/Self-Coverflow/releases/tag/v1.0.0-beta.7)
+<details>
+<summary>查看 Windows 安装向导示例</summary>
 
-支持提供 GTK 3 和 WebKitGTK 4.1 的 Debian 系桌面。从安装包所在目录运行 `sudo apt install ./Self-Coverflow-Linux-zh.deb`，从应用菜单打开「唱片架（中文版）」，再用 VLC 等支持 MPRIS 的播放器播放一首歌。唱片架会为每个播放器保留本次运行中最近听过的 16 张专辑，可搜索封面、切换播放器并控制队列。循环键控制队列循环和单曲循环，置顶效果由窗口管理器决定。Linux 预览版暂不支持导入云端收藏或显示同步歌词。
+![安装向导英文版示例](docs/images/setup-en.png)
 
-在此分支安装 `dpkg`、`python3-gi`、`gir1.2-gdkpixbuf-2.0` 后，运行 `/usr/bin/python3 linux/build.py`，中英文独立安装包会生成在 `dist/`。安装后可使用 VLC、FFmpeg、D-Bus 和 Xvfb 进行播放测试。运行 `GDK_BACKEND=x11 dbus-run-session -- xvfb-run -a /usr/bin/python3 linux/test_playback.py zh`，英文版将最后一个参数换为 `en`。
+</details>
 
-## 下载（Beta 7）
+## 从一张唱片开始
 
-中文和英文分别打包，按系统选择即可。
+先在音乐软件里播放一首歌，再点图钉旁的播放器菜单，选中正在使用的音源。Apple Music 沿用本机已登录的账号。Linux 用户可以先在 VLC 等支持 MPRIS 的播放器里播放，再翻阅最近听过的专辑
 
-| 系统 | 简体中文 | English |
-| --- | --- | --- |
-| Windows x64 | [下载 Windows 中文版](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.7/Self-Coverflow-Windows-x64-zh-Setup.exe) | [Windows 英文版](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.7/Self-Coverflow-Windows-x64-en-Setup.exe) |
-| macOS 13 或更新版本，支持 Apple 芯片及 Intel | [下载 Mac 中文版](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.7/Self-Coverflow-macOS-universal-zh.pkg) | [Mac 英文版](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.7/Self-Coverflow-macOS-universal-en.pkg) |
-| Debian / Ubuntu · **Linux 预览版** | [下载 Linux 中文预览版 (.deb)](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.7/Self-Coverflow-Linux-zh.deb) | [Linux 英文预览版 (.deb)](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.7/Self-Coverflow-Linux-en.deb) |
+![搜索 Solar Hours 后，目标唱片滚到中央](docs/images/search.gif)
 
-**Windows 10 22H2 / Windows 11（x64）。** 双击下载的 `Setup.exe`。向导会检查 Apple Music 和 WebView2，提供微软商店入口，并在缺少 WebView2 时联网安装微软官方运行时。可选桌面快捷方式、随 Apple Music 启动。完成后在开始菜单找到对应语言的 Self Coverflow。此测试版 Windows 安装程序未签名。
-
-**Mac 用户**双击下载的 `.pkg`，跟随系统安装器完成安装。从「应用程序」打开 Self Coverflow，首次启动时允许它控制「音乐」。授权可在「系统设置 → 隐私与安全性 → 自动化」查看。此测试版安装包未签名，应用采用临时签名，未经 Apple 公证。[Apple 关于打开可信应用的说明](https://support.apple.com/zh-cn/guide/mac-help/mh40616/mac)
-
-**Linux 预览版。** 在下载目录运行 `sudo apt install ./Self-Coverflow-Linux-zh.deb` 安装中文版。打开唱片架，在 VLC 中播放一首歌，封面就会出现在架上。预览版支持播放控制和最近播放的专辑，暂不支持 Apple Music 云端资料库同步和逐行歌词。
-
-![Windows 图形安装向导，左侧为演示唱片，右侧为欢迎与安装说明](docs/images/setup-en.png)
-
-**Windows 和 macOS 首次试播。** 先在 Apple Music 中登录并确认可以播放，再到唱片架切换「全部专辑」，双击一张封面。底部应显示正在播放的曲名。首次同步完成后，可在「•••」中点「刷新资料库」。
-
-## Windows 和 macOS 操作指南
-
-![搜索专辑后按回车，唱片架把结果滚到中央](docs/images/search.gif)
-
-| 操作 | 效果 |
+| 想做什么 | 怎么操作 |
 | --- | --- |
-| 滚轮或横向拖动 | 翻看专辑，停一会儿后滚回当前正在播放的唱片 |
-| 点放大镜，输入专辑或艺人，按回车 | 结果滚到中央并停住，可以从容双击播放 |
-| 上一首 / 下一首 | 在当前专辑内切歌。 |
-| 下一首右边的循环键 | 按「不循环 → 专辑循环 → 单曲循环 → 不循环」切换。在 Mac 上，专辑循环会在「音乐」中创建可复用的专辑播放列表。 |
-| 双击封面 | 通过本机 Apple Music 开始播放 |
-| 上滑封面并松手 | 选中这张唱片，后台请求播放并展开歌词 |
-| 点图钉或右上角「•••」 | 置顶、切换三档宽度或开关仿真音效。调宽时高度固定 |
+| 翻唱片 | 滚动鼠标或左右拖动，停一会儿会滚回正在播放的专辑 |
+| 找专辑或单曲 | 点放大镜，输入关键词后按回车，结果会停在中央等你选择。单曲搜索取决于音源 |
+| 播放专辑 | 在支持点播的音源里双击封面 |
+| 跳到某句歌词 | 上拉封面后松手，打开歌词。音源支持定位且歌词带时间标记时，点一句就能跳过去 |
+| 调整宽度 | 从「•••」选择 Classic、Half 或 Full，高度保持不变 |
+| 收成 Mini | 将 Classic 贴到屏幕底部，下拉顶部把手。选中 Mini 后按 ↑ 展开 |
 
-**歌词能力因平台而异。** Windows 跟随 Apple Music 客户端提供的歌词。Mac 读取曲目自带的歌词，有 LRC 时间戳时支持逐行高亮、点击跳转。一些流媒体歌曲的同步歌词只能在「音乐」App 内查看。
+**在 Windows 11 任务栏听歌**　点「−」收进 Bottom，把鼠标停在任务栏封面上，再移入白色卡片。单击卡片播放或暂停，上拉看歌词，右键恢复原尺寸。也可以单击任务栏图标，再点面板右上角的展开键。直接右键原生图标会打开 Windows 菜单
 
-唱片架在本机读取资料库，使用现有 Apple Music 账号播放。Mac 会在本机缓存封面。上图使用专门制作的演示唱片。本项目由独立开发者维护。
+## Windows 直连音源
 
-## 构建
+首次选带有 Direct 标记的音源，可以前往平台官网登录，也可以先用游客模式。登录仍有效时，切回来会直接加载收藏。点「•••」里的歌单选项切换列表。每个平台各自保存网页会话，如需退出账号，请在对应官网操作
 
-Windows 使用 Inno Setup 6.6.1，运行 `tools/build-windows-installer.ps1 -ISCC "ISCC.exe 的路径"` 生成两个安装程序。在装有 Xcode 命令行工具的 Mac 上运行 `bash mac/build.sh` 可生成两款通用应用及其原生安装包。输出位于 `dist/`。
+| 音源 | 可以使用的内容 |
+| --- | --- |
+| 网易云音乐 | 喜欢的歌曲、歌单和收藏专辑，无法获取可播放音源时打开官方歌曲页 |
+| QQ 音乐 | 网页账号里可见的音乐，能否播放取决于所选录音版本的权限 |
+| 酷狗音乐 | 官网能读取的歌单，点歌后打开官方搜索页 |
 
-仿真读盘声改编自 607freesound 发布的 CC0 录音。[原始声音](https://freesound.org/people/607freesound/sounds/550459/)
+曲库和播放能力会随平台、地区和账号权限变化。直连登录和任务栏 Bottom 仅适用于 Windows 联动版。Linux 暂不支持云端曲库导入和同步歌词，Mac 歌词取决于「音乐」中曲目提供的歌词信息
 
+[登录与歌单同步详解](docs/windows-accounts.md) · [任务栏操作与恢复方法](docs/windows-taskbar.md)
+
+## 一张可以翻的说明书
+
+用浏览器打开 `说明书/唱片架交互说明书.html`，左右划动翻页，双击页底铺开，点中缝只折相邻两页。说明书以 Windows 联动版为例，提供中英文详解和另外六种语言的操作摘要
+
+![黑白折页说明书横向铺开](docs/images/manual.jpg)
+
+「唱片架说明书（阅读版）」有 16 张方页。想做一份纸质说明书，可以选「双面折页打印版」，按短边翻转双面打印，沿七条折痕一正一反交替折叠
+
+## 从源码构建
+
+- Windows 安装 Inno Setup 6.6.1 后，在 PowerShell 运行 `./tools/build-windows-installer.ps1 -ISCC "ISCC.exe 的路径"`，加 `-LocalFiles` 构建本地文件版。运行 `node --test windows/tests/netease.test.cjs` 检查音源逻辑
+- macOS 安装 Xcode 命令行工具后，运行 `bash mac/build.sh` 构建通用应用和安装包
+- Debian 或 Ubuntu 安装 dpkg、python3-gi 和 gir1.2-gdkpixbuf-2.0 后，运行 `/usr/bin/python3 linux/build.py`，加 `--local` 构建本地文件版
+
+Self Coverflow 是独立项目，截图使用原创演示封面。读盘音效改编自 607freesound 以 CC0 发布的 [CD drive spin](https://freesound.org/people/607freesound/sounds/550459/)。Mac 版使用 [mediaremote-adapter](https://github.com/ungive/mediaremote-adapter)，WebView2 许可说明见 [windows/lib](windows/lib)
+
+<p align="right"><a href="https://github.com/Flapflops3"><img src="./.github/flapflops-signature.png" width="128" alt="Flapflops"></a></p>

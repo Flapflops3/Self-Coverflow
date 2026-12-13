@@ -4,13 +4,13 @@ $project=(Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $stage=Join-Path $project 'dist/build-windows'
 if($LocalFiles){$stage+='-local'}
 New-Item -ItemType Directory -Force -Path $stage | Out-Null
-Copy-Item -LiteralPath "$project/app","$project/locales","$PSScriptRoot/src","$PSScriptRoot/lib" -Destination $stage -Recurse -Force
+Copy-Item -LiteralPath "$project/app","$project/locales","$PSScriptRoot/lib" -Destination $stage -Recurse -Force
 Copy-Item -Path "$PSScriptRoot/*.dll" -Destination $stage -Force
 Push-Location -LiteralPath $stage
 try {
 $fx = Join-Path $env:WINDIR 'Microsoft.NET/Framework64/v4.0.30319'
 $winmd = Join-Path $env:WINDIR 'System32/WinMetadata'
-$refs = @('System.dll','System.Core.dll','Microsoft.CSharp.dll','System.Web.Extensions.dll','System.Drawing.dll','System.Windows.Forms.dll',
+$refs = @('System.dll','System.Core.dll','System.Net.Http.dll','Microsoft.CSharp.dll','System.Web.Extensions.dll','System.Drawing.dll','System.Windows.Forms.dll',
     "$fx/System.Runtime.WindowsRuntime.dll","$fx/WPF/UIAutomationClient.dll","$fx/WPF/UIAutomationTypes.dll","$fx/WPF/WindowsBase.dll",
     "$winmd/Windows.Foundation.winmd","$winmd/Windows.Media.winmd","$winmd/Windows.Storage.winmd","$winmd/Windows.System.winmd",'Microsoft.Web.WebView2.Core.dll','Microsoft.Web.WebView2.WinForms.dll')
 foreach ($assembly in @('System.Runtime','System.Runtime.InteropServices.WindowsRuntime')) {
@@ -18,6 +18,7 @@ foreach ($assembly in @('System.Runtime','System.Runtime.InteropServices.Windows
 }
 Copy-Item 'lib/Shelf.UIAutomation.dll' $stage -Force
 $compilerArgs = @('/nologo','/target:winexe','/platform:x64','/reference:Shelf.UIAutomation.dll','/utf8output','/optimize+','/win32icon:app/record.ico')
+$compilerArgs+="/win32manifest:$PSScriptRoot/src/Shelf.manifest"
 if($LocalFiles){
     $pkg=Join-Path $project 'dist/dependencies/taglibsharp.2.3.0.nupkg'
     New-Item -ItemType Directory -Force -Path (Split-Path $pkg) | Out-Null
@@ -31,7 +32,8 @@ if($LocalFiles){
     Copy-Item "$project/local/TagLibSharp-*.txt" "$stage/lib" -Force
 }
 $compilerArgs += $refs | ForEach-Object { "/reference:$_" }
-$sources = (Get-ChildItem src/*.cs).FullName
+# Compile only current source files, never stale copies left by a previous build.
+$sources = (Get-ChildItem -LiteralPath "$PSScriptRoot/src" -Filter '*.cs' -File).FullName
 & "$fx/csc.exe" @compilerArgs '/out:Self Coverflow.exe' @sources
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 $edition = Join-Path $stage 'English'
@@ -47,6 +49,16 @@ if($LocalFiles){
         Copy-Item "$project/local/player.js" "$dir/app" -Force
         $page=Join-Path $dir 'app/index.html'
         $html=[IO.File]::ReadAllText($page).Replace('src="compact.js"></script>','src="compact.js"></script><script defer src="player.js"></script>')
+        [IO.File]::WriteAllText($page,$html)
+    }
+}
+if(!$LocalFiles){
+    foreach($dir in $stage,$edition){
+        Copy-Item "$PSScriptRoot/scroll-renderer.js","$PSScriptRoot/netease.js","$PSScriptRoot/bottom.js","$PSScriptRoot/bottom.css" "$dir/app" -Force
+        $page=Join-Path $dir 'app/index.html'
+        $html=[IO.File]::ReadAllText($page).Replace('src="shelf.js"></script>','src="shelf.js"></script><script defer src="scroll-renderer.js"></script><script defer src="netease.js"></script>')
+        $html=$html.Replace('https://art.local data:;', 'https://art.local https://*.music.126.net https://y.gtimg.cn https://imge.kugou.com https://imge.kgimg.com data:; media-src https://*.music.126.net https://aqqmusic.tc.qq.com https://sjy6.stream.qqmusic.qq.com https://isure.stream.qqmusic.qq.com https://sharefs.kugou.com;')
+        $html=$html.Replace('</head>','<link rel="stylesheet" href="bottom.css"><script defer src="bottom.js"></script></head>')
         [IO.File]::WriteAllText($page,$html)
     }
 }

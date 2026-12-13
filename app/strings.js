@@ -1,9 +1,49 @@
 const ui = Object.freeze({
+  "playTrack":"播放单曲",
+  "minimize":"缩至任务栏",
+  "bottom": {
+    "mode": "任务栏",
+    "native": "原生任务栏",
+    "nativeHint": "开启后可左右拖动图标排序，单击展开控制面板。关闭后可直接在封面上使用手势",
+    "mini": "迷你",
+    "restore": "还原唱片架",
+    "collapse": "收起歌词",
+    "hint": "单击播放或暂停，上拉歌词，右键还原"
+  },
+  "account": {"favorites":"我喜欢的音乐","empty":"暂无收藏或歌单","unavailable":"官网未提供个人歌单，可以搜索歌曲","albums":"收藏的专辑","lists":"我的歌单","failed":"歌单刷新失败","hint":"在官方页面登录，或使用游客模式","login":"前往登录","guest":"以游客身份使用","cancel":"取消","ready":"请在官方页面播放歌曲","web":"网页播放"},
+  "netease": {
+    "label": "网易云音乐 · 直连",
+    "empty": "搜索网易云音乐",
+    "hint": "输入歌名或粘贴公开歌单或专辑链接",
+    "input": "歌名或歌单链接",
+    "search": "按回车搜索网易云音乐",
+    "noResults": "未找到匹配歌曲",
+    "searchFailed": "搜索暂不可用",
+    "loading": "正在读取网易云音乐…",
+    "open": "按回车打开",
+    "failed": "无法读取这张公开歌单或专辑",
+    "unavailable": "当前歌曲暂不支持免登录播放",
+    "audioError": "无法播放这首歌",
+    "badLink": "请使用 music.163.com 的歌单或专辑链接"
+  },
   "handleWidth":"点击切换宽度，在经典宽度向下拖动可折叠",
   "handleMini":"向上拖动回到经典唱片架",
   "railLyrics":"下拉展开歌词，上拉收起",
   "noLyrics":"当前歌曲暂无可用歌词",
-  "players": {"apple":"Apple Music","spotify":"Spotify","qq":"QQ 音乐","kugou":"酷狗音乐"},
+  "players": {"apple":"Apple Music","spotify":"Spotify","cloudmusic":"网易云音乐 · 桌面版","qq":"QQ 音乐 · 桌面版","kugou":"酷狗音乐 · 桌面版","qqweb":"QQ 音乐 · 直连","kgweb":"酷狗音乐 · 直连"},
+  "qqImport": {
+    "subscription":"此版本需要 QQ 音乐会员权限",
+    "restricted":"QQ 音乐未授权播放此版本",
+    "hint":"搜索歌名或歌手，或粘贴 QQ 音乐公开专辑或歌单链接",
+    "input":"歌名、歌手或链接",
+    "badLink":"请使用 y.qq.com 公开专辑或歌单链接"
+  },
+  "catalog": {
+    "netease":"网易云音乐", "qqweb":"QQ 音乐", "kgweb":"酷狗音乐",
+    "empty":"搜索歌曲或歌手", "hint":"输入歌名或歌手，浏览匹配的专辑", "input":"搜索歌曲或歌手",
+    "search":"按回车搜索", "loading":"正在搜索…", "locked":"暂不可播",
+    "unavailable":"当前版本不支持免登录播放", "badLink":"请输入歌曲或歌手名称"
+  },
   "noPlayers": "未检测到支持的播放器",
   "localReplay": "请在音乐软件中选择这张专辑播放。",
   "queueRepeat": "队列循环 · 切换为单曲循环",

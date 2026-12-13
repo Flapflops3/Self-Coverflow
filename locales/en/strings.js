@@ -1,9 +1,49 @@
 const ui = Object.freeze({
+  "playTrack":"Play song",
+  "minimize":"Minimize to Bottom",
+  "bottom": {
+    "mode": "Bottom",
+    "native": "Native Taskbar",
+    "nativeHint": "On: drag the taskbar icon to reorder. Click to open controls. Off: use gestures on the cover.",
+    "mini": "Mini",
+    "restore": "Restore shelf",
+    "collapse": "Collapse lyrics",
+    "hint": "Click to play or pause, pull up for lyrics, right-click to restore"
+  },
+  "account": {"favorites":"Liked songs","empty":"No favorites or playlists yet","unavailable":"No playlists shared by this site. Search for a song instead","albums":"Saved albums","lists":"My playlists","failed":"Could not refresh playlists","hint":"Log in on the official website or listen as a guest","login":"Continue to login","guest":"Continue as guest","cancel":"Cancel","ready":"Play on the official site to start","web":"Web player"},
+  "netease": {
+    "label": "NetEase Cloud Music · Direct",
+    "empty": "Search NetEase Music",
+    "hint": "Enter a song name or paste a public playlist or album link",
+    "input": "Song or playlist link",
+    "search": "Press Enter to search NetEase",
+    "noResults": "No matching songs found",
+    "searchFailed": "Search unavailable",
+    "loading": "Reading NetEase Music…",
+    "open": "Press Enter to open",
+    "failed": "Could not load this public playlist or album",
+    "unavailable": "Track unavailable without signing in",
+    "audioError": "Could not start this track",
+    "badLink": "Use a music.163.com playlist or album link"
+  },
   "handleWidth":"Click to change width. Drag down from Classic to fold the shelf.",
   "handleMini":"Drag up to return to Classic",
   "railLyrics":"Drag down to show lyrics or up to close",
   "noLyrics":"No lyrics available for this track",
-  "players": {"apple":"Apple Music","spotify":"Spotify","qq":"QQ Music","kugou":"KuGou Music"},
+  "players": {"apple":"Apple Music","spotify":"Spotify","cloudmusic":"NetEase · Desktop","qq":"QQ Music · Desktop","kugou":"KuGou · Desktop","qqweb":"QQ Music · Direct","kgweb":"KuGou · Direct"},
+  "qqImport": {
+    "subscription":"QQ Music VIP required for this recording",
+    "restricted":"QQ Music did not grant playback for this recording",
+    "hint":"Search by song or artist, or paste a public QQ Music album or playlist link",
+    "input":"Song, artist or link",
+    "badLink":"Use a public y.qq.com album or playlist link"
+  },
+  "catalog": {
+    "netease":"NetEase Music", "qqweb":"QQ Music", "kgweb":"KuGou",
+    "empty":"Search songs or artists", "hint":"Enter a title or artist to browse albums", "input":"Search songs or artists",
+    "search":"Press Enter to search", "loading":"Searching…", "locked":"Unavailable",
+    "unavailable":"This version is unavailable for guest playback", "badLink":"Enter a song title or artist name"
+  },
   "noPlayers": "No supported player found",
   "localReplay": "Select this album in the music player to play it.",
   "queueRepeat": "Queue repeat · Switch to repeat one",

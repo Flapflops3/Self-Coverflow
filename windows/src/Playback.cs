@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Diagnostics;
 using System.Collections.Generic;
 using System.Linq;
@@ -13,6 +13,14 @@ internal sealed class MediaState
     public string albumId, artwork, repeatMode, albumArtist;
     public bool canStep, canRepeat;
     public bool? canNext,canPrevious;
+    internal bool repeatEligible;
+    internal bool SameDisplay(MediaState other){
+        return other!=null && available==other.available && playing==other.playing && paused==other.paused &&
+            canPlay==other.canPlay && canPause==other.canPause && canStep==other.canStep &&
+            canRepeat==other.canRepeat && canNext==other.canNext && canPrevious==other.canPrevious &&
+            title==other.title && album==other.album && artist==other.artist && albumArtist==other.albumArtist &&
+            albumId==other.albumId && repeatMode==other.repeatMode && artwork==other.artwork;
+    }
 }
 
 internal static class Playback
@@ -32,7 +40,11 @@ internal static class Playback
     static GlobalSystemMediaTransportControlsSessionManager manager;
     static GlobalSystemMediaTransportControlsSession observed;
     internal static Action Changed;
-    static void MediaChanged(GlobalSystemMediaTransportControlsSession s,MediaPropertiesChangedEventArgs args){Notify();}
+    static string localArtKey,localArt;
+    static int artRevision,cachedRevision;
+    static void MediaChanged(GlobalSystemMediaTransportControlsSession s,MediaPropertiesChangedEventArgs args){
+        System.Threading.Interlocked.Increment(ref artRevision);Notify();
+    }
     static void InfoChanged(GlobalSystemMediaTransportControlsSession s,PlaybackInfoChangedEventArgs args){Notify();}
     static void Notify(){var handler=Changed;if(handler!=null)handler();}
     static string artKey, artData;
@@ -68,6 +80,7 @@ internal static class Playback
         string name=(id??"").ToLowerInvariant();
         switch(source){
             case "spotify":return name.Contains("spotify");
+            case "cloudmusic":return name.Contains("cloudmusic") || name.Contains("neteasemusic") || name.Contains("网易云音乐") || name.Contains("網易雲音樂");
             case "qq":return name.Contains("qqmusic") || name.Contains("qq音乐") || name.Contains("qq音樂");
             case "kugou":return name.Contains("kugou") || name.Contains("酷狗") || name.EndsWith("kgmusic.exe");
             case "apple":return name.StartsWith("appleinc.applemusicwin_");
@@ -76,7 +89,13 @@ internal static class Playback
     }
     static async Task<GlobalSystemMediaTransportControlsSession> Session(string source="apple")
     {
-        if (manager==null) manager=await AsTask<GlobalSystemMediaTransportControlsSessionManager>(GlobalSystemMediaTransportControlsSessionManager.RequestAsync());
+        if(manager==null){
+            var requested=await AsTask<GlobalSystemMediaTransportControlsSessionManager>(GlobalSystemMediaTransportControlsSessionManager.RequestAsync());
+            if(manager==null){
+                manager=requested;
+                manager.SessionsChanged+=delegate{System.Threading.Interlocked.Increment(ref artRevision);Notify();};
+            }
+        }
         var sessions=manager.GetSessions().Where(s=>MatchesSource(s.SourceAppUserModelId,source)).ToList();
         var session=sessions.Count<=1?sessions.FirstOrDefault():sessions.FirstOrDefault(s=>s.GetPlaybackInfo().PlaybackStatus==GlobalSystemMediaTransportControlsSessionPlaybackStatus.Playing)??sessions[0];
         if(Changed!=null && !Object.ReferenceEquals(session,observed)){
@@ -90,13 +109,21 @@ internal static class Playback
     {
         var session=await Session(source);
         if(session==null)return new MediaState();
+        int revision=artRevision;
         var p=await AsTask<GlobalSystemMediaTransportControlsSessionMediaProperties>(session.TryGetMediaPropertiesAsync());
+        if(p==null)return new MediaState();
+        string key=String.Join("\n",source,p.Title,p.Artist,p.AlbumTitle);
+        if(key!=localArtKey || revision!=cachedRevision || localArt==null){
+            try{localArt=await ReadArtwork(p.Thumbnail);}
+            catch(Exception ex){Debug.WriteLine(ex);localArt=null;}
+            localArtKey=key;cachedRevision=revision;
+        }
         var info=session.GetPlaybackInfo();
         var controls=info.Controls;
         return new MediaState {
             available=true,playing=info.PlaybackStatus==GlobalSystemMediaTransportControlsSessionPlaybackStatus.Playing,
             paused=info.PlaybackStatus==GlobalSystemMediaTransportControlsSessionPlaybackStatus.Paused,
-            title=p.Title,album=p.AlbumTitle,albumArtist=p.AlbumArtist,artist=p.Artist,artwork=await ReadArtwork(p.Thumbnail),
+            title=p.Title,album=p.AlbumTitle,albumArtist=p.AlbumArtist,artist=p.Artist,artwork=localArt,
             canPlay=controls.IsPlayEnabled || controls.IsPlayPauseToggleEnabled,
             canPause=controls.IsPauseEnabled || controls.IsPlayPauseToggleEnabled,canNext=controls.IsNextEnabled,
             canPrevious=controls.IsPreviousEnabled,canRepeat=controls.IsRepeatEnabled && info.AutoRepeatMode.HasValue,
@@ -136,6 +163,11 @@ internal static class Playback
         var state=new MediaState {available=true,playing=i.PlaybackStatus==GlobalSystemMediaTransportControlsSessionPlaybackStatus.Playing,
             paused=i.PlaybackStatus==GlobalSystemMediaTransportControlsSessionPlaybackStatus.Paused,
             canPlay=i.Controls.IsPlayEnabled,canPause=i.Controls.IsPauseEnabled,title=p.Title,album=p.AlbumTitle,artist=p.Artist};
+        // The idle Apple Music session sometimes advertises a localized UI label as a track.
+        if(!state.playing && String.IsNullOrWhiteSpace(state.album) &&
+           (String.IsNullOrWhiteSpace(state.artist) || state.artist=="Apple Music") &&
+           new[]{"未在播放","未播放","尚未播放","Not Playing","Nothing Playing"}.Contains((state.title??"").Trim(),StringComparer.OrdinalIgnoreCase))
+            return new MediaState();
         if(String.IsNullOrWhiteSpace(state.album) && !String.IsNullOrWhiteSpace(state.artist)) {
             // Apple Music for Windows often puts both fields in its artist string.
             int at=state.artist.IndexOf(" — ",StringComparison.Ordinal);
@@ -146,8 +178,7 @@ internal static class Playback
             state.albumId=match==null?null:match.id;
             if(includeArtwork && match!=null && match.TrackIndex(state.title,state.artist)>=0) {
                 state.canStep=match.tracks.Count>1;
-                try {state.repeatMode=await Task.Run(()=>MusicClient.RepeatMode());}catch(Exception ex){Debug.WriteLine(ex);}
-                state.canRepeat=state.repeatMode!=null;
+                state.repeatEligible=true;
             }
             if(includeArtwork && (match==null || String.IsNullOrEmpty(match.cover))) {
                 var key=Album.TrackKey(state.title,state.artist)+"\n"+state.album;

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.ComponentModel;
 using System.Diagnostics;
 using System.Runtime.InteropServices;
@@ -75,8 +75,8 @@ internal static class AppLaunch
                 string source=Shelf.SavedSource();
                 int current=0;
                 if(source=="apple")current=MusicWindowProcess(session);
-                else {
-                    string name=source=="qq"?"QQMusic":source=="kugou"?"KuGou":"Spotify";
+                else if(!Shelf.IsDirect(source)){
+                    string name=source=="qq"?"QQMusic":source=="kugou"?"KuGou":source=="spotify"?"Spotify":source;
                     foreach(var app in Process.GetProcessesByName(name))using(app){
                         try{if(app.SessionId==session && app.MainWindowHandle!=IntPtr.Zero){current=app.Id;break;}}
                         catch(InvalidOperationException){}

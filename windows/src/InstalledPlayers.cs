@@ -12,7 +12,8 @@ internal static class InstalledPlayers
         switch (Path.GetFileName(path).ToLowerInvariant()) {
             case "applemusic.exe": return "apple";
             case "spotify.exe": return "spotify";
-            case "qqmusic.exe": return "qq";
+            case "qqmusic.exe": case "qqmusicplayer.exe": return "qq";
+            case "cloudmusic.exe": return "cloudmusic";
             case "kugou.exe": case "kgmusic.exe": return "kugou";
             default: return null;
         }
@@ -28,6 +29,7 @@ internal static class InstalledPlayers
         // Store editions of QQ Music and KuGou can have localized display names.
         switch ((name ?? "").Replace(" ","").ToLowerInvariant()) {
             case "qqmusic": case "qq“Ù¿÷": case "qq“Ùò∑": return "qq";
+            case "neteasecloudmusic": case "cloudmusic": case "Õ¯“◊‘∆“Ù¿÷": return "cloudmusic";
             case "kugoumusic": case "ø·π∑“Ù¿÷": case "ø·π∑“Ùò∑": return "kugou";
             default: return null;
         }
