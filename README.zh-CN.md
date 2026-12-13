@@ -4,7 +4,9 @@
 
 把专辑封面排在桌面上，左右滑动选唱片，双击播放。想看歌词时，把封面往上一拉
 
-![白色桌面唱片架，当前专辑位于中央](docs/images/shelf-zh.png)
+[![白色桌面唱片架，当前专辑位于中央](docs/images/shelf-zh.png)](https://youtu.be/A26_zEa_ttM)
+
+[观看演示 · 从专辑搜索到上拉歌词](https://youtu.be/A26_zEa_ttM) · [查看交互说明书工具 Paperfold](https://github.com/Flapflops3/Paperfold)
 
 ## 下载 Beta 8
 
