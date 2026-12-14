@@ -1,22 +1,20 @@
-# Self Coverflow
+![Self Coverflow · A vinyl record wearing headphones](.github/cover.png)
 
-[简体中文](README.zh-CN.md) · [Beta 8 release notes](https://github.com/Flapflops3/Self-Coverflow/releases/tag/v1.0.0-beta.8) · [All releases](https://github.com/Flapflops3/Self-Coverflow/releases)
+**Self Coverflow** puts your albums on a desktop shelf. Scroll until you recognize a cover, double-click to play, then pull up the lyrics. On Windows 11, the whole shelf can tuck into a single taskbar icon
 
-Browse albums by their covers, double-click one to play it and pull up the lyrics without leaving your desktop
+**[Get Beta 8](#download-beta-8)**　·　[Watch the 52-second demo](https://youtu.be/A26_zEa_ttM)　·　[Release notes](https://github.com/Flapflops3/Self-Coverflow/releases/tag/v1.0.0-beta.8)　·　[All versions](https://github.com/Flapflops3/Self-Coverflow/releases)
 
-[![Self Coverflow with Tidal Forms at the centre of the shelf](docs/images/shelf-en.png)](https://youtu.be/A26_zEa_ttM)
-
-[Watch the demo · Album search, taskbar controls and synced lyrics](https://youtu.be/A26_zEa_ttM) · [Explore Paperfold, the tool behind the manual](https://github.com/Flapflops3/Paperfold)
+[![Album shelf in the English edition](docs/images/shelf-en.png)](https://youtu.be/A26_zEa_ttM)
 
 ## Download Beta 8
 
 Pick your operating system and interface language, then extract the ZIP. Each download includes the player installer, an interactive guide and two printable PDFs
 
-| Desktop | Chinese | English | Installer |
+| Desktop | English | Chinese | Installer |
 | --- | --- | --- | --- |
-| Windows 10 / 11 · x64 | [简体中文](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.8/Self-Coverflow-Windows-x64-zh-CN.zip) | [English](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.8/Self-Coverflow-Windows-x64-en.zip) | EXE |
-| macOS · Universal test | [简体中文](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.8/Self-Coverflow-macOS-Universal-Test-zh-CN.zip) | [English](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.8/Self-Coverflow-macOS-Universal-Test-en.zip) | PKG |
-| Debian / Ubuntu | [简体中文](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.8/Self-Coverflow-Linux-Debian-zh-CN.zip) | [English](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.8/Self-Coverflow-Linux-Debian-en.zip) | DEB |
+| Windows 10 / 11 · x64 | [English](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.8/Self-Coverflow-Windows-x64-en.zip) | [Chinese](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.8/Self-Coverflow-Windows-x64-zh-CN.zip) | EXE |
+| macOS · Universal test | [English](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.8/Self-Coverflow-macOS-Universal-Test-en.zip) | [Chinese](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.8/Self-Coverflow-macOS-Universal-Test-zh-CN.zip) | PKG |
+| Debian / Ubuntu | [English](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.8/Self-Coverflow-Linux-Debian-en.zip) | [Chinese](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.8/Self-Coverflow-Linux-Debian-zh-CN.zip) | DEB |
 
 **Mac test build** · Includes the updated interface and the Beta 7 universal executable for Intel and Apple silicon. The package is unsigned and unnotarized. Installation and playback have not been verified on a Mac. If macOS blocks it, leave your security settings in place
 
@@ -72,7 +70,7 @@ Availability depends on the service, region and account. The Windows Direct and 
 
 Open `Manual/Self-Coverflow-Guide.html` in a browser. Drag a page to turn it, double-click the footer to unfold the strip and click a crease to fold the two neighbouring pages. The guide demonstrates Windows Player Edition with Chinese and English instructions and six additional language summaries
 
-![The double-sided accordion guide laid out in a single row](docs/images/manual.jpg)
+[See the full sheet](docs/images/manual.jpg) · [Make your own manual with Paperfold](https://github.com/Flapflops3/Paperfold)
 
 The reading PDF has 16 square pages. For a physical copy, use the two-sided foldout PDF, flip on the short edge and alternate the folds along the seven creases
 
