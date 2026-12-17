@@ -22,7 +22,11 @@ html = html.replace("https://art.local", "shelf://art").replace("https://shelf.l
 html = html.replace('<script defer src="strings.js">', '<script defer src="bridge.js"></script><script defer src="strings.js">')
 (ui / "index.html").write_text(html)
 js = ui / "shelf.js"
-js.write_text(js.read_text().replace("https://art.local/", "shelf://art/"))
+# WebKit cannot make a CORS request to the native WKURLSchemeHandler.
+# Load bundled covers as images, keeping CORS on remote catalog requests.
+script = js.read_text().replace("https://art.local/", "shelf://art/")
+js.write_text(script.replace("if(provider==='apple' || isCatalog())img.crossOrigin",
+                             "if(!local && (provider==='apple' || isCatalog()))img.crossOrigin"))
 compact = ui / "compact.js"
 compact.write_text(compact.read_text().replace("https://art.local/", "shelf://art/"))
 # WKWebView does not consistently allow fetch() on custom schemes across supported OS versions.
