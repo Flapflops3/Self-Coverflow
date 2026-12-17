@@ -28,13 +28,16 @@ internal sealed partial class Shelf {
     class SavedItem : NetEase.Item {public int specialType {get;set;}}
     void CloseLibrary(){
         libraryGeneration++;
+        ResetProviderArt();
         listenerId=0;myLists.Clear();webLists.Clear();likedTracks=new MusicCatalog.Track[0];
         if(libraryView!=null){libraryView.Dispose();libraryView=null;}
     }
     Task<T> CloudRequest<T>(string route,CancellationToken token) where T:class {
         return ProfileRequest<T>("netease",route,token);
     }
-    async Task<T> ProfileRequest<T>(string provider,string route,CancellationToken token) where T:class {
+    async Task<T> ProfileRequest<T>(string provider,string route,CancellationToken token,long albumId=0) where T:class {
+        if(albumId!=0 && (provider!="netease" || albumId<1 || (route!="album/sub" && route!="album/unsub")))
+            throw new InvalidDataException();
         string root=provider=="qqweb"?"https://u.y.qq.com/cgi-bin/musicu.fcg?data=":"https://music.163.com/api/";
         int generation=libraryGeneration;
         await libraryGate.WaitAsync(token);
@@ -64,11 +67,17 @@ internal sealed partial class Shelf {
             }
             var core=libraryView.CoreWebView2;
             var done=new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
-            string url=root+route+"&_="+DateTime.UtcNow.Ticks;
+            string url=root+route+(albumId==0?"&":"?")+"_="+DateTime.UtcNow.Ticks;
             EventHandler<CoreWebView2NavigationCompletedEventArgs> handler=(s,e)=>done.TrySetResult(e.IsSuccess && core.Source==url);
             core.NavigationCompleted+=handler;
             try{
-                core.Navigate(url);
+                token.ThrowIfCancellationRequested();
+                if(albumId==0)core.Navigate(url);
+                else{
+                    var body=new MemoryStream(System.Text.Encoding.ASCII.GetBytes("id="+albumId.ToString(CultureInfo.InvariantCulture)));
+                    var request=core.Environment.CreateWebResourceRequest(url,"POST",body,"Content-Type: application/x-www-form-urlencoded");
+                    core.NavigateWithWebResourceRequest(request);
+                }
                 if(await Task.WhenAny(done.Task,Task.Delay(11000,token))!=done.Task || !await done.Task)
                     throw new InvalidDataException();
                 token.ThrowIfCancellationRequested();
@@ -79,6 +88,7 @@ internal sealed partial class Shelf {
                     if(location.pathname==='/api/nuser/account/get')return {code:r.code,profile:r.profile?{userId:r.profile.userId}:null};
                     if(location.pathname==='/api/user/playlist')return {code:r.code,more:r.more,playlist:r.playlist?.map(p=>({id:p.id,name:p.name,specialType:p.specialType}))};
                     if(location.pathname==='/api/album/sublist')return {code:r.code,more:r.more,data:r.data?.map(p=>({id:p.id,name:p.name}))};
+                    if(location.pathname==='/api/album/sub'||location.pathname==='/api/album/unsub')return {code:r.code};
                     return r})())");
                 if(generation!=libraryGeneration)throw new OperationCanceledException();
                 token.ThrowIfCancellationRequested();
@@ -96,6 +106,46 @@ internal sealed partial class Shelf {
             }
         }finally{libraryGate.Release();}
     }
+    // The web album header's "fav" command opens a song playlist picker.
+    // Read the album list itself both before and after one explicit account edit.
+    async Task<List<SavedItem>> NetAlbums(Func<bool> stale,CancellationToken token){
+        var items=new List<SavedItem>();
+        var seen=new HashSet<long>();
+        for(int offset=0;offset<5000;offset+=100){
+            if(stale())throw new OperationCanceledException();
+            var page=await CloudRequest<AccountReply>("album/sublist?limit=100&offset="+offset,token);
+            if(stale())throw new OperationCanceledException();
+            if(page==null || page.code!=200 || page.data==null)throw new InvalidDataException();
+            int count=items.Count;
+            foreach(var a in page.data)if(a!=null && a.id>0 && seen.Add(a.id))items.Add(a);
+            if(!page.more)return items;
+            if(items.Count==count)break;
+        }
+        throw new InvalidDataException();
+    }
+    async Task<bool?> SetNetAlbum(long id,bool desired,long listener,Func<bool> stale){
+        using(var deadline=new CancellationTokenSource(35000)){
+            var token=deadline.Token;
+            var before=await NetAlbums(stale,token);
+            var me=await CloudRequest<AccountReply>("nuser/account/get?client=web",token);
+            if(stale() || me==null || me.code!=200 || me.profile==null || me.profile.userId!=listener || listener<=0)return null;
+            if(before.Any(a=>a.id==id)==desired)return desired;
+            var reply=await ProfileRequest<AccountReply>("netease",desired?"album/sub":"album/unsub",token,id);
+            if(stale())return null;
+            // Never repeat a write, even if the response is delayed.
+            foreach(int delay in new[]{0,600,1400,2400}){
+                if(delay>0)await Task.Delay(delay,token);
+                var after=await NetAlbums(stale,token);
+                if(after.Any(a=>a.id==id)==desired){
+                    me=await CloudRequest<AccountReply>("nuser/account/get?client=web",token);
+                    if(!stale() && me!=null && me.code==200 && me.profile!=null && me.profile.userId==listener)return desired;
+                    return null;
+                }
+                if(reply==null || reply.code!=200)break;
+            }
+            return null;
+        }
+    }
     async Task RefreshCloudLists(bool watch){
         int attempt=++listRequest,generation=libraryGeneration;
         try{
@@ -107,7 +157,8 @@ internal sealed partial class Shelf {
                 if(generation!=libraryGeneration || attempt!=listRequest)return;
                 long uid=account.profile==null?0:account.profile.userId;
                 if(uid<=0 && watch && siteForm!=null && n<64)continue;
-                if(listenerId!=uid){listenerId=uid;myLists.Clear();}
+                bool accountChanged=listenerId!=uid;
+                if(accountChanged){ResetProviderArt();listenerId=uid;myLists.Clear();}
                 var lists=new List<SavedItem>();
                 var ids=new HashSet<long>();
                 if(uid>0){
@@ -121,20 +172,13 @@ internal sealed partial class Shelf {
                 }
                 myLists.Clear();myLists.UnionWith(ids);
                 var rows=lists.Select(p=>new{id=p.id.ToString(CultureInfo.InvariantCulture),name=p.name,favorite=p.specialType==5,album=false}).ToList();
-                Post(new{type="cloudLists",provider="netease",signedIn=uid>0,lists=rows,more=uid>0});
+                Post(new{type="cloudLists",provider="netease",signedIn=uid>0,lists=rows,more=uid>0,accountChanged});
                 if(uid>0){
                     // A slow or unavailable albums endpoint must not delay liked songs.
                     try{
-                        var seen=new HashSet<long>();
-                        for(int offset=0;offset<5000;offset+=100){
-                            var page=await CloudRequest<AccountReply>("album/sublist?limit=100&offset="+offset,CancellationToken.None);
-                            if(generation!=libraryGeneration || attempt!=listRequest)return;
-                            if(page==null || page.code!=200 || page.data==null)break;
-                            foreach(var a in page.data)if(a!=null && a.id>0 && seen.Add(a.id))
-                                rows.Add(new{id=a.id.ToString(CultureInfo.InvariantCulture),name=a.name,favorite=false,album=true});
-                            if(!page.more || page.data.Length==0)break;
-                        }
-                    }catch(Exception ex){System.Diagnostics.Debug.WriteLine(ex.GetType().Name);}
+                        var saved=await NetAlbums(()=>generation!=libraryGeneration || attempt!=listRequest,CancellationToken.None);
+                        foreach(var a in saved)rows.Add(new{id=a.id.ToString(CultureInfo.InvariantCulture),name=a.name,favorite=false,album=true});
+                    }catch(Exception ex){System.Diagnostics.Debug.WriteLine(ex.GetType().Name);return;}
                     if(generation==libraryGeneration && attempt==listRequest)
                         Post(new{type="cloudLists",provider="netease",signedIn=true,lists=rows});
                 }

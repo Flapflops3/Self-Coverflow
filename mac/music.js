@@ -4,7 +4,7 @@ function run(args) {
     const command = args[0];
     if (command === 'library') {
         const tracks = music.libraryPlaylists[0].tracks;
-        const ids = tracks.databaseID(), albums = tracks.album(), artists = tracks.artist();
+        const ids = tracks.databaseID(), albums = tracks.album(), artists = tracks.artist(), names=tracks.name();
         const albumArtists = tracks.albumArtist(), numbers = tracks.trackNumber(), discs = tracks.discNumber();
         const compilations = tracks.compilation();
         let favorites = [];
@@ -25,10 +25,11 @@ function run(args) {
             }
             if (order < a.order) { a.order=order; a.id=id; }
             a.favorite = a.favorite || favorites[i] === true;
-            a.trackIDs.push({id,order});
+            a.trackIDs.push({id,order,title:names[i],artist:artists[i]});
         }
         for (const album of grouped.values()) {
             album.trackIDs.sort((a,b)=>a.order-b.order || Number(a.id)-Number(b.id));
+            album.tracks=album.trackIDs.map(t=>({title:t.title,artist:t.artist,browseOnly:true}));
             album.trackIDs=album.trackIDs.map(t=>t.id);
             album.id=album.trackIDs[0];
         }

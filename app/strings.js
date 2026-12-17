@@ -1,4 +1,21 @@
 const ui = Object.freeze({
+  "save":{
+    "libraryAdd": "按住右键加入资料库",
+    "libraryRemove": "继续按住以确认移除",
+    "removeTitle": "从资料库移除专辑？",
+    "cancel": "取消",
+    "confirm": "移除",
+    "removeWarning": "确认后将从 Apple Music 资料库及同步设备中移除这张专辑，也可能影响歌单和喜爱",
+    "fromLibrary": "已从资料库移除",
+    "libraryChanged": "专辑信息已更新，请重新选择",
+    "approval": "前往 Apple Music 确认移除 ↗",
+    "existingApproval": "查看 Apple Music 中的待确认操作 ↗",
+    "approvalBlocked": "请先处理 Apple Music 中的提示，再重试",
+    "libraryUnconfirmed": "资料库变更尚未确认，请查看 Apple Music",
+    "ambiguous": "无法区分专辑版本，请在 Apple Music 中操作",
+    "localOnly": "本地文件请在 Apple Music 中管理",
+    "inLibrary":"已加入资料库","busy":"上一张专辑仍在同步，完成后请再长按","direct":"请切换至该播放器的直连模式并登录，再收藏专辑", "appleAction":"请在 Apple Music 中打开这张专辑，再长按重试", "saved": "已收藏专辑", "removed": "已取消专辑收藏", "add": "按住右键收藏这张专辑", "remove": "继续按住将取消收藏", "unsupported": "当前播放器暂不支持更改专辑收藏", "login": "请先登录该播放器", "outside": "此专辑请在 Apple Music 中收藏", "checking": "正在与播放器确认…", "unconfirmed": "未能确认收藏状态，请在播放器中查看", "changed": "收藏状态已变化，请重新长按"},
+  "find":{"online": "在线", "library": "资料库", "direct": "切换至该播放器的直连模式以播放", "visit": "资料库外的专辑，请在 Apple Music 中打开", "global": "资料库未找到 · 回车搜索在线曲库","back":"按 Esc 或清空后回车，返回原唱片架","artist":"歌手 · 查看专辑","empty":"没有找到匹配内容"},
   "playTrack":"播放单曲",
   "minimize":"缩至任务栏",
   "bottom": {
@@ -14,8 +31,8 @@ const ui = Object.freeze({
   "netease": {
     "label": "网易云音乐 · 直连",
     "empty": "搜索网易云音乐",
-    "hint": "输入歌名或粘贴公开歌单或专辑链接",
-    "input": "歌名或歌单链接",
+    "hint": "输入歌手、歌名、歌词或粘贴公开歌单或专辑链接",
+    "input": "歌手、歌名、歌词或链接",
     "search": "按回车搜索网易云音乐",
     "noResults": "未找到匹配歌曲",
     "searchFailed": "搜索暂不可用",
@@ -35,12 +52,12 @@ const ui = Object.freeze({
     "subscription":"此版本需要 QQ 音乐会员权限",
     "restricted":"QQ 音乐未授权播放此版本",
     "hint":"搜索歌名或歌手，或粘贴 QQ 音乐公开专辑或歌单链接",
-    "input":"歌名、歌手或链接",
+    "input":"歌手、歌名、歌词或链接",
     "badLink":"请使用 y.qq.com 公开专辑或歌单链接"
   },
   "catalog": {
     "netease":"网易云音乐", "qqweb":"QQ 音乐", "kgweb":"酷狗音乐",
-    "empty":"搜索歌曲或歌手", "hint":"输入歌名或歌手，浏览匹配的专辑", "input":"搜索歌曲或歌手",
+    "empty":"歌手、歌名或歌词", "hint":"输入歌名或歌手，浏览匹配的专辑", "input":"歌手、歌名或歌词",
     "search":"按回车搜索", "loading":"正在搜索…", "locked":"暂不可播",
     "unavailable":"当前版本不支持免登录播放", "badLink":"请输入歌曲或歌手名称"
   },
@@ -59,6 +76,7 @@ const ui = Object.freeze({
   "repeatOff": "不循环 · 开启专辑循环",
   "starting": "正在开始播放…",
   "playTimeout": "Apple Music 尚未确认开始播放。",
+  "playerTimeout": "播放器尚未确认开始播放",
   "playing": "正在播放",
   "paused": "已暂停",
   "pause": "暂停 Apple Music",

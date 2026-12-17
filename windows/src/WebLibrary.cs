@@ -46,7 +46,12 @@ internal sealed partial class Shelf {
                 if(!a.offsetWidth || a.closest('[class*=recommend],.mod_footer,header,footer'))continue;
                 const p=a.pathname,name=a.innerText.trim().slice(0,180);
                 if(!name || a.hostname!==location.hostname)continue;
-                const m=qq?p.match(/^\/n\/ryqq(?:_v2)?\/(playlist|albumDetail)\/([A-Za-z0-9]+)\/?$/):p.match(/^\/(songlist)\/(gcid_[a-z0-9]+)\/?$/i);
+                let m=qq?p.match(/^\/n\/ryqq(?:_v2)?\/(playlist|albumDetail)\/([A-Za-z0-9]+)\/?$/):p.match(/^\/(songlist)\/(gcid_[a-z0-9]+)\/?$/i);
+                if(!qq && profile && /^\/album\//.test(p) && !a.closest('tr,.song_item,.songlist__item')){
+                    const el=a.closest('[data-album-id],[data-albumid]');
+                    const key=el?.dataset.albumId||el?.dataset.albumid||p.match(/^\/album\/(\d+)\.html$/)?.[1];
+                    if(/^[1-9]\d{0,17}$/.test(key||''))m=['','albumDetail',key];
+                }
                 if(profile && m && !a.closest('.songlist__item'))lists.push({id:m[2],name,album:m[1]==='albumDetail',favorite:/^(我喜欢的音乐|我喜欢|我的收藏|我的最爱)$/.test(name)});
                 const song=qq?p.match(/\/songDetail\/([A-Za-z0-9]+)/):a.href.match(/[?&#]hash=([a-f0-9]{32})/i);
                 const row=a.closest('.songlist__item,li,tr,.song_item');
@@ -163,7 +168,7 @@ internal sealed partial class Shelf {
                 if(state!="member"){await Task.Delay(1250);state=await ProfileState(c);}
                 if(!current())return;
                 if(state=="guest"){
-                    webLists.Clear();likedTracks=new MusicCatalog.Track[0];
+                    ResetProviderArt();webLists.Clear();likedTracks=new MusicCatalog.Track[0];
                     Post(new{type="cloudLists",provider,signedIn=false});return;
                 }
                 if(state!="member")throw new InvalidDataException();
@@ -218,7 +223,7 @@ internal sealed partial class Shelf {
                 if(songs.Length>0)webLists.Add("likes",new WebList{id="likes",name="",favorite=true});
                 foreach(var row in lists){
                     if(row==null || String.IsNullOrWhiteSpace(row.name) || webLists.ContainsKey(row.id??""))continue;
-                    if(!Regex.IsMatch(row.id??"",provider=="qqweb"?(row.album?"^[A-Za-z0-9]{5,32}$":"^[1-9][0-9]{0,18}$"):"^gcid_[a-zA-Z0-9]{1,64}$"))continue;
+                    if(!Regex.IsMatch(row.id??"",provider=="qqweb"?(row.album?"^[A-Za-z0-9]{5,32}$":"^[1-9][0-9]{0,18}$"):row.album?"^[1-9][0-9]{0,17}$":"^gcid_[a-zA-Z0-9]{1,64}$"))continue;
                     webLists.Add(row.id,row);
                 }
                 Post(new{type="cloudLists",provider,signedIn=true,lists=webLists.Values.ToArray(),unavailable=webLists.Count==0});

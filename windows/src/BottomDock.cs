@@ -56,14 +56,10 @@ internal static class TaskbarSlot
         return Rectangle.Empty;
     }
 
-    internal static Rectangle Place(Rectangle button,Rectangle work,Rectangle shelf,double scale){
-        if(!button.IsEmpty){
-            int side=Math.Min((int)Math.Round(38*scale),Math.Min(button.Width,button.Height)-4);
-            return new Rectangle(button.Left+(button.Width-side)/2,button.Top+(button.Height-side)/2,side,side);
-        }
-        int size=(int)Math.Round(42*scale),gap=(int)Math.Round(6*scale);
-        int x=Math.Max(work.Left,Math.Min(work.Right-size,shelf.Left+(shelf.Width-size)/2));
-        return new Rectangle(x,work.Bottom-size-gap,size,size);
+    internal static Rectangle Place(Rectangle button,double scale){
+        if(button.Width<24 || button.Height<24)return Rectangle.Empty;
+        int side=Math.Min((int)Math.Round(38*scale),Math.Min(button.Width,button.Height)-4);
+        return new Rectangle(button.Left+(button.Width-side)/2,button.Top+(button.Height-side)/2,side,side);
     }
 }
 
@@ -93,18 +89,32 @@ internal sealed partial class Shelf
             IntPtr tray=IntPtr.Zero;
             AutomationElement item=null;
             var button=await Task.Run(()=>TaskbarSlot.Locate(monitor,area,exe,out tray,out item));
+            // Explorer may not have created the button during startup.
+            for(int retry=0;entering && button.IsEmpty && retry<2;retry++){
+                await Task.Delay(135);
+                if(IsDisposed || Disposing || session!=bottomSession || dragging)return;
+                button=await Task.Run(()=>TaskbarSlot.Locate(monitor,area,exe,out tray,out item));
+            }
             if(IsDisposed || Disposing || session!=bottomSession || (!entering && !bottomActive))return;
-            if(entering && (dragging || revealingWidth || windowTimer.Enabled))return;
+            if(entering && (dragging || revealingWidth || windowTimer.Enabled || Screen.FromRectangle(visibleFrame).WorkingArea!=area))return;
             if(!entering && !bottomSettled)return;
-            if(!entering && (area!=bottomWork || monitor.Width!=Width)){
+            // Mini may straddle monitors. The host only needs to cover this work area.
+            if(!entering && (area!=bottomWork || Left>area.Left || Right<area.Right)){
                 Post(new {type="bottomExit"});return;
             }
-            // The shell can briefly report no bounding box during a reorder.
-            if(!entering && bottomAttached && button.IsEmpty && (buttonHeld || ++missingSlots<3))return;
+            var slot=TaskbarSlot.Place(button,scale);
+            if(slot.IsEmpty){
+                if(entering){
+                    Notice(Edition.Text("未找到唱片架的任务栏图标，已保留当前布局","Taskbar icon unavailable · Layout unchanged"));
+                }else if(!buttonHeld && ++missingSlots>=3){
+                    bottomTimer.Stop();
+                    Post(new {type="bottomExit"});
+                }
+                return;
+            }
             missingSlots=0;
-            var slot=TaskbarSlot.Place(button,area,visibleFrame,scale);
             trayHandle=tray;trayButton=item;taskbarButtonBounds=button;
-            if(!entering && bottomSlot==slot && bottomAttached==!button.IsEmpty){
+            if(!entering && bottomSlot==slot){
                 PlaceBadge();
                 return;
             }
@@ -119,10 +129,10 @@ internal sealed partial class Shelf
                 Region=null;
             }
             bool wasNative=NativeBottom;
-            bottomWork=area;bottomAttached=!button.IsEmpty;bottomSlot=slot;
+            bottomWork=area;bottomAttached=true;bottomSlot=slot;
             if(entering || wasNative!=NativeBottom)UpdateButtonMode();
             PlaceBadge();
-            bottomY=(bottomAttached?monitor.Bottom:area.Bottom)-Height;
+            bottomY=monitor.Bottom-Height;
             int gap=(int)Math.Round(9*scale);
             int width=Math.Min((int)Math.Round(318*scale),area.Width-2*gap);
             int left=Math.Max(area.Left+gap,Math.Min(area.Right-width-gap,slot.Left+(slot.Width-width)/2));
@@ -152,7 +162,7 @@ internal sealed partial class Shelf
     void LeaveBottom(){
         StopLevelMeter();pillVisible=false;
         bottomTimer.Stop();bottomSession++;bottomActive=bottomSettled=false;
-        nativeRequested=false;trayButton=null;UpdateButtonMode();
+        nativeRequested=false;bottomAttached=false;trayButton=null;UpdateButtonMode();
         sizeMode=bottomReturnMode;
         var area=Screen.FromRectangle(bottomReturnFrame).WorkingArea;
         var target=bottomReturnFrame;
@@ -186,7 +196,8 @@ internal sealed partial class Shelf
         if(cmd=="bottom:leave"){LeaveBottom();return;}
         if(cmd=="bottom:unlock"){
             bottomSettled=false;bottomTimer.Stop();Region=null;
-            WaitForBottomFrame(bottomSession);return;
+            // Invalidate in-flight slot reads and the entry watchdog before restoring.
+            WaitForBottomFrame(++bottomSession);return;
         }
         int n;
         if(cmd.StartsWith("bottom:move:") && int.TryParse(cmd.Substring(12),out n)){

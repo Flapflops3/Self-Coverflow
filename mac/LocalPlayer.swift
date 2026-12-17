@@ -42,6 +42,7 @@ enum LocalPlayer {
             "artist":row["artist"] as? String ?? "","canPlay":supports(0) || supports(2),
             "canPause":supports(1) || supports(2),"canNext":supports(4),"canPrevious":supports(5),
             "playDirect":supports(0),"pauseDirect":supports(1)]
+        if let lyrics=row["lyrics"] as? String,!lyrics.isEmpty {state["lyrics"]=lyrics}
         if let repeatMode=row["repeatMode"] as? Int, (1...3).contains(repeatMode),
            commands?.contains(where: { ($0["name"] as? String ?? "").lowercased().contains("repeat") && $0["enabled"] as? Bool==true })==true {
             state["canRepeat"]=true

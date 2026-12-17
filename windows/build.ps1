@@ -34,6 +34,22 @@ if($LocalFiles){
 $compilerArgs += $refs | ForEach-Object { "/reference:$_" }
 # Compile only current source files, never stale copies left by a previous build.
 $sources = (Get-ChildItem -LiteralPath "$PSScriptRoot/src" -Filter '*.cs' -File).FullName
+# Keep Explorer's product and file versions in sync with the selected installer.
+$recipe=if($LocalFiles){'local-files'}else{'shelf'}
+$product=if($LocalFiles){'Self Coverflow Local Files'}else{'Self Coverflow'}
+$setupText=[IO.File]::ReadAllText("$PSScriptRoot/setup/$recipe.iss")
+$productVersion=[regex]::Match($setupText,'(?m)^AppVersion=([0-9A-Za-z.-]+)\r?$').Groups[1].Value
+$fileVersion=[regex]::Match($setupText,'(?m)^VersionInfoVersion=(\d+\.\d+\.\d+\.\d+)\r?$').Groups[1].Value
+if(!$fileVersion -or !$productVersion){throw "Missing version in $recipe.iss"}
+$versionSource=Join-Path $stage 'Shelf.Version.cs'
+[IO.File]::WriteAllText($versionSource,@"
+using System.Reflection;
+[assembly: AssemblyTitle("$product")]
+[assembly: AssemblyProduct("$product")]
+[assembly: AssemblyFileVersion("$fileVersion")]
+[assembly: AssemblyInformationalVersion("$productVersion")]
+"@)
+$sources += $versionSource
 & "$fx/csc.exe" @compilerArgs '/out:Self Coverflow.exe' @sources
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 $edition = Join-Path $stage 'English'
@@ -57,7 +73,7 @@ if(!$LocalFiles){
         Copy-Item "$PSScriptRoot/scroll-renderer.js","$PSScriptRoot/netease.js","$PSScriptRoot/bottom.js","$PSScriptRoot/bottom.css" "$dir/app" -Force
         $page=Join-Path $dir 'app/index.html'
         $html=[IO.File]::ReadAllText($page).Replace('src="shelf.js"></script>','src="shelf.js"></script><script defer src="scroll-renderer.js"></script><script defer src="netease.js"></script>')
-        $html=$html.Replace('https://art.local data:;', 'https://art.local https://*.music.126.net https://y.gtimg.cn https://imge.kugou.com https://imge.kgimg.com data:; media-src https://*.music.126.net https://aqqmusic.tc.qq.com https://sjy6.stream.qqmusic.qq.com https://isure.stream.qqmusic.qq.com https://sharefs.kugou.com;')
+        $html=$html.Replace('https://art.local data:;', 'https://art.local https://*.mzstatic.com https://*.music.126.net https://y.gtimg.cn https://imge.kugou.com https://imge.kgimg.com data:; media-src https://*.music.126.net https://aqqmusic.tc.qq.com https://sjy6.stream.qqmusic.qq.com https://isure.stream.qqmusic.qq.com https://sharefs.kugou.com;')
         $html=$html.Replace('</head>','<link rel="stylesheet" href="bottom.css"><script defer src="bottom.js"></script></head>')
         [IO.File]::WriteAllText($page,$html)
     }

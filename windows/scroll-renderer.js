@@ -79,7 +79,7 @@ window.shelfRenderer=(()=>{
   }
   function sleeveTile(card){
     const img=card.querySelector('img');
-    if(img?.dataset.nativeOnly)return null;
+    if(img?.dataset.nativeOnly || card.classList.contains('catalog-only') || card.classList.contains('saved-album') || card.classList.contains('badge-out'))return null;
     const key=img?.complete && img.naturalWidth ? img.src : '';
     let tile=sleeveTiles.get(key);
     if(tile){sleeveTiles.delete(key);sleeveTiles.set(key,tile);return tile;}

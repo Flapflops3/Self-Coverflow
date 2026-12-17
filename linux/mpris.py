@@ -20,6 +20,8 @@ def local_art(path, modified, size):
     if size > 4 * 1024 * 1024:
         return ''
     data = path.read_bytes()
+    if data.startswith(b'RIFF') and data[8:12] == b'WEBP':
+        return 'data:image/webp;base64,' + base64.b64encode(data).decode()
     for signature, mime in [(b'\xff\xd8\xff', 'jpeg'), (b'\x89PNG\r\n\x1a\n', 'png'), (b'GIF8', 'gif')]:
         if data.startswith(signature):
             return 'data:image/' + mime + ';base64,' + base64.b64encode(data).decode()

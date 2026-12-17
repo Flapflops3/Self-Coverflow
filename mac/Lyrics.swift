@@ -25,7 +25,7 @@ final class LyricPanel: NSObject, NSTextViewDelegate {
         text.textContainerInset=NSSize(width:14,height:12)
         scroll.documentView=text;panel.contentView=scroll
     }
-    func load(_ lyrics:String, trackID:String, fallback:String) {
+    func load(_ lyrics:String, trackID:String, fallback:String, seekable:Bool=true) {
         track=trackID;times=[];highlighted=nil
         let out=NSMutableAttributedString(string:"")
         let re=try! NSRegularExpression(pattern:#"\[(\d+):(\d{1,2}(?:\.\d+)?)\]"#)
@@ -44,7 +44,7 @@ final class LyricPanel: NSObject, NSTextViewDelegate {
         for (time,label) in rows {
             let start=out.length
             out.append(NSAttributedString(string:label+"\n",attributes:[.font:NSFont.systemFont(ofSize:17,weight:.medium),.foregroundColor:NSColor.labelColor]))
-            if let time,!label.isEmpty {let r=NSRange(location:start,length:(label as NSString).length);out.addAttribute(.link,value:"seek:"+String(time),range:r);times.append((time,r))}
+            if seekable,let time,!label.isEmpty {let r=NSRange(location:start,length:(label as NSString).length);out.addAttribute(.link,value:"seek:"+String(time),range:r);times.append((time,r))}
         }
         text.textStorage?.setAttributedString(out)
     }

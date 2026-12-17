@@ -27,7 +27,7 @@ internal sealed partial class Shelf
             MediaState state;
             try {state=source=="apple"?await Playback.State(albums):await Playback.LocalState(source);}
             catch(Exception ex){Debug.WriteLine(ex);return;}
-            if(revision!=sourceRevision || IsDisposed || Disposing)return;
+            if(state==null || revision!=sourceRevision || IsDisposed || Disposing)return;
             if(albumQueueId!=state.albumId)albumQueueId=null;
             songTitle=state.title;
             if(lyrics!=null)lyrics.SetSong(songTitle);

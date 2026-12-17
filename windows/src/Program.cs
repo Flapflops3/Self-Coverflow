@@ -81,6 +81,7 @@ internal sealed partial class Shelf : Form
     }
     List<Album> albums=new List<Album>();
     bool reading,polling,ready,dragging;
+    long librarySnapshot;
     bool pinned;
     LyricsPane lyrics;
     LyricsPane embeddedLyrics;
@@ -332,10 +333,25 @@ internal sealed partial class Shelf : Form
         }
         Region=region;
     }
+    // Non-Apple panes are display clients of the shelf's current player.
+    // Never open another playback session just to read lyrics.
+    sealed class LyricsFrame {
+        public string source {get;set;}
+        public string title {get;set;}
+        public string[] lines {get;set;}
+        public string fileId {get;set;}
+        public int first {get;set;}
+        public string key {get;set;}
+    }
     LyricsPane NewLyricsPane(bool instant){
         var pane=new LyricsPane(ScreenBounds,scale,instant);
+        var provider=source;
+        if(provider!="apple")pane.UseExternal((key,line)=>{
+            if(pane==lyrics && pane.Visible && source==provider && IsDirect(provider))
+                Post(new {type="lyricsSeek",source=provider,key,line});
+        });
         pane.VisibleChanged+=delegate{
-            if(!Disposing && !IsDisposed)Post(new {type="lyricsWindow",visible=pane.Visible && pane==lyrics});
+            if(!Disposing && !IsDisposed)Post(new {type="lyricsWindow",source=provider,visible=pane.Visible && pane==lyrics});
         };
         pane.PinButton.Click+=delegate{TogglePin();};
         pane.BottomButton.Click+=async delegate{await view.CoreWebView2.ExecuteScriptAsync("$('toBottom').click()");};
@@ -498,7 +514,7 @@ internal sealed partial class Shelf : Form
                 await StartFileLibrary();
 #else
                 if(!verify)Playback.Changed=QueueMediaUpdate;
-                Post(new {type="source",source});
+                Post(new {type="source",source,onlineSearch=!verify,checkAppleProgress=!verify});
                 var inventory=RefreshRunningPlayers();
                 await Reload(true);
                 await PollMedia();
@@ -605,7 +621,10 @@ internal sealed partial class Shelf : Form
                     items=collection,
                     covers=new HashSet<string>(collection.Where(a=>a.cover!=null).Select(a=>a.cover),StringComparer.Ordinal),
                     payload=serializer.Serialize(new {type="library",albums=collection.Select(a=>new {
-                        a.id,a.title,a.artist,a.cover,a.favorite,a.count,
+                        a.id,a.title,a.artist,a.cover,a.favorite,a.count,storeId=a.storeAlbum.ToString(),
+#if !LOCAL_FILES
+                        linkKey=MusicCatalog.ApplePair(a.title,a.artist),
+#endif
                         tracks=a.tracks.Select(t=>new {title=t.Title,artist=t.Artist}).ToArray()
                     }).ToArray()})
                 };
@@ -613,6 +632,7 @@ internal sealed partial class Shelf : Form
             if(revision!=sourceRevision)return;
             if(IsDisposed || Disposing)return;
             albums=next.items;coverNames=next.covers;dbStamp=db;artStamp=art;
+            ++librarySnapshot;
             view.CoreWebView2.PostWebMessageAsJson(next.payload);
             if(!force)await PollMedia();
         } catch(Exception ex) {
@@ -723,14 +743,34 @@ internal sealed partial class Shelf : Form
         EndEmbeddedLyrics();
         coverNames.Clear();
         albums=new List<Album>();albumQueueId=null;dbStamp=artStamp=-1;lastMedia=null;
-        Post(new {type="source",source});
+        Post(new {type="source",source,onlineSearch=!verify,checkAppleProgress=!verify});
     }
 
     async Task Command(string cmd)
     {
         if(cmd.StartsWith("bottom:",StringComparison.Ordinal)){await BottomCommand(cmd);return;}
-        bool directLyrics=IsDirect(source) && (cmd=="foldShelf:lyrics" || cmd=="foldShelf:lyrics:instant");
-        if(cmd=="foldShelf" || cmd=="foldShelf:instant" || directLyrics){
+        if(cmd=="lyrics" || cmd=="lyrics:instant"){
+            if(source.Length==0 || bottomActive || miniMode)return;
+            if(lyrics==null){
+                lyrics=NewLyricsPane(cmd=="lyrics:instant");
+                if(source=="apple")lyrics.SetSong(songTitle);
+                lyrics.Start(pinned,this);
+            }else lyrics.ShowRequested();
+            return;
+        }
+        const string framePrefix="lyricsFrame:";
+        if(cmd.StartsWith(framePrefix,StringComparison.Ordinal)){
+            if(lyrics==null || !lyrics.Visible || source=="apple")return;
+            var sheet=json.Deserialize<LyricsFrame>(cmd.Substring(framePrefix.Length));
+            if(sheet==null || sheet.source!=source)return;
+#if LOCAL_FILES
+            await ShowFileLyrics(sheet.title,sheet.fileId);
+#else
+            lyrics.SetExternal(sheet.title,sheet.lines,sheet.first,IsDirect(source)?sheet.key:"");
+#endif
+            return;
+        }
+        if(cmd=="foldShelf" || cmd=="foldShelf:instant"){
             if(miniMode || bottomActive || dragging || windowTimer.Enabled)return;
             bool instant=cmd.EndsWith(":instant",StringComparison.Ordinal);
             if(sizeMode!="classic")ChangeWidth("classic",instant);
@@ -740,7 +780,7 @@ internal sealed partial class Shelf : Form
             while(!IsDisposed && !Disposing && windowTimer.Enabled)await Task.Delay(16);
             if(!IsDisposed && !Disposing && !dragging && !bottomActive && sizeMode=="classic" &&
                 ScreenBounds().Bottom==Screen.FromRectangle(ScreenBounds()).WorkingArea.Bottom)
-                Post(new {type="foldShelf",lyrics=directLyrics && IsDirect(source)});
+                Post(new {type="foldShelf"});
             return;
         }
         if(bottomActive && (cmd.StartsWith("size:") || cmd.StartsWith("drag") || cmd.StartsWith("shape:")))return;
@@ -772,7 +812,10 @@ internal sealed partial class Shelf : Form
         }
         if(cmd=="miniFolded"){
             if(miniMode)DockMini(false);
-            if(miniMode && lyrics!=null && lyrics.Visible)Post(new {type="carryLyrics"});
+            if(miniMode && lyrics!=null && lyrics.Visible){
+                Post(new {type="carryLyrics"});
+                if(source!="apple")lyrics.Close();
+            }
             return;
         }
         if(cmd.StartsWith("miniDrag:",StringComparison.Ordinal)){
@@ -854,6 +897,10 @@ internal sealed partial class Shelf : Form
             return;
         }
 #if !LOCAL_FILES
+        if(cmd=="apple:reviewApproval"){await ReviewAppleApproval();return;}
+        if(cmd=="apple:checkApproval"){await FindExistingAppleApproval();return;}
+        if(cmd.StartsWith("albumSave:",StringComparison.Ordinal)){await SaveAlbum(cmd);return;}
+        if(cmd.StartsWith("lookup:",StringComparison.Ordinal)){await LookupCommand(cmd);return;}
         if(cmd.StartsWith("site:",StringComparison.Ordinal)){await SiteCommand(cmd);return;}
         if(cmd.StartsWith("qqweb:",StringComparison.Ordinal) || cmd.StartsWith("kgweb:",StringComparison.Ordinal)){
             await OnlineCommand(cmd);return;
@@ -871,7 +918,7 @@ internal sealed partial class Shelf : Form
             return;
         }
         if(source!="apple"){
-            if(cmd.StartsWith("lyrics") || cmd.StartsWith("open:"))return;
+            if(cmd.StartsWith("open:"))return;
             bool resume=cmd.StartsWith("resume:",StringComparison.Ordinal);
             if(cmd=="previousTrack" || cmd=="nextTrack" || cmd=="toggle" || resume || cmd=="repeatOne" || cmd=="repeatAlbum" || cmd=="repeatOff"){
                 int revision=sourceRevision;
@@ -892,7 +939,7 @@ internal sealed partial class Shelf : Form
         }
         if(cmd=="previousTrack" || cmd=="nextTrack" || cmd=="repeatOne" || cmd=="repeatAlbum" || cmd=="repeatOff"){
             if(verify){Post(new {type="albumCommandDone"});return;}
-            int albumToken=++request;
+            int albumToken=++request,albumRevision=sourceRevision;
             string message=null;
             await transportCommands.WaitAsync();
             try{
@@ -900,13 +947,19 @@ internal sealed partial class Shelf : Form
                     message=Edition.Text("Apple Music 未确认本次专辑播放操作。","Apple Music could not confirm the album playback change.");
             }catch(Exception ex){Debug.WriteLine(ex);message=Edition.Text("Apple Music 播放控制暂不可用。","Apple Music playback controls are unavailable.");}
             finally{transportCommands.Release();}
-            if(!IsDisposed){
-                if(cmd.StartsWith("repeat",StringComparison.Ordinal)){
+            if(!IsDisposed && albumRevision==sourceRevision){
+                if(albumToken==request && cmd.StartsWith("repeat",StringComparison.Ordinal)){
                     repeatGeneration++;nextRepeatRead=DateTime.MinValue;
                     if(message==null)repeatMode=cmd=="repeatOne"?"one":cmd=="repeatAlbum"?"album":"off";
                 }
-                while(polling && !IsDisposed)await Task.Delay(30);
-                if(!IsDisposed){await PollMedia(true);Post(new {type="albumCommandDone",message});}
+                while(polling && !IsDisposed && albumRevision==sourceRevision)await Task.Delay(30);
+                if(!IsDisposed && albumRevision==sourceRevision){
+                    await PollMedia(true);
+                    // A source switch resets transportBusy on its own. A superseding
+                    // play in this source still needs the lock released, silently.
+                    if(albumRevision==sourceRevision)
+                        Post(new {type="albumCommandDone",message=albumToken==request?message:null});
+                }
             }
             return;
         }
@@ -918,13 +971,6 @@ internal sealed partial class Shelf : Form
             if(long.TryParse(cmd.Substring(7),out sequence)) {
                 browseSequence=sequence; browseTimer.Stop(); browseTimer.Start();
             }
-            return;
-        }
-        if(cmd=="lyrics" || cmd=="lyrics:instant"){
-            if(lyrics==null){
-                lyrics=NewLyricsPane(cmd=="lyrics:instant");
-                lyrics.SetSong(songTitle);lyrics.Start(pinned,this);
-            }else{lyrics.ShowRequested();}
             return;
         }
         if(cmd=="close"){Close();return;}
@@ -955,6 +1001,13 @@ internal sealed partial class Shelf : Form
         if(!toggle && (fields.Length<2 || (fields[0]!="open" && fields[0]!="resume") || !int.TryParse(fields[1],out serial)))return;
         int token=++request;
         bool played=false;
+        Func<bool> cancelled=()=>Volatile.Read(ref request)!=token;
+#if !LOCAL_FILES
+        Album watchAlbum=null;
+        int watchTrack=-1;
+        bool newQueue=false;
+        var startClock=Stopwatch.StartNew();
+#endif
         string failure=Edition.Text("无法在 Apple Music 中开始播放。","Apple Music could not start playback.");
         await transportCommands.WaitAsync();
         try{
@@ -968,18 +1021,25 @@ internal sealed partial class Shelf : Form
                 if(a!=null && (target.Length==1 || (target.Length==2 && int.TryParse(target[1],out index) && index>=0 && index<a.tracks.Count))){
                     var state=await Playback.State(albums,false);
                     if(token!=request)return;
+#if !LOCAL_FILES
+                    if(source=="apple"){
+                        watchAlbum=a;
+                        watchTrack=index;
+                        newQueue=!AppleStart.Matches(a,index,state);
+                        cancelled=()=>Volatile.Read(ref request)!=token || startClock.ElapsedMilliseconds>=42000;
+                        if(cancelled()){Post(new {type="playFailed",serial,message=failure});return;}
+                    }
+#endif
                     if(state.albumId==a.id && (index<0 || a.TrackIndex(state.title,state.artist)==index))played=state.playing || await Playback.Resume();
-                    else if(!await Playback.PauseForSwitch(()=>token!=request)){
+                    else if(!await Playback.PauseForSwitch(cancelled)){
                         failure=Edition.Text("Apple Music 尚未暂停当前曲目，请重试。","Apple Music has not paused the current track. Try again.");
                     }else if(token==request){
                         bool unique=albums.Count(item=>String.Equals(item.title,a.title,StringComparison.OrdinalIgnoreCase))==1;
-                        Func<bool> cancelled=()=>Volatile.Read(ref request)!=token;
+                        if(cancelled()){Post(new {type="playFailed",serial,message=failure});return;}
+                        // The same progress watcher verifies albums and individual
+                        // tracks after releasing the native transport semaphore.
                         if(index<0)played=await Task.Run(()=>MusicClient.Play(a,unique,cancelled));
-                        else{
-                            played=await Task.Run(()=>MusicClient.PlayTrack(a,unique,a.tracks[index],cancelled));
-                            if(played)played=await WaitForTrack(a,index,cancelled);
-                        }
-                        if(played && token==request)albumQueueId=a.id;
+                        else played=await Task.Run(()=>MusicClient.PlayTrack(a,unique,a.tracks[index],cancelled));
                     }
                 }
             }
@@ -991,6 +1051,10 @@ internal sealed partial class Shelf : Form
             else Post(new {type="playFailed",serial,message=failure});
         }
         await PollMedia(true);
+#if !LOCAL_FILES
+        if(played && watchAlbum!=null && token==request)
+            await ConfirmAppleStart(watchAlbum,watchTrack,newQueue,serial,token,startClock);
+#endif
     }
     async Task<bool> VerifySearch()
     {
@@ -1005,7 +1069,7 @@ internal sealed partial class Shelf : Form
             if(!album)return false;
             query.value=album.title;query.dispatchEvent(new Event('input'));
             window.testSearchId=results[0]?.album.id;
-            return !!testSearchId && !$('searchPanel').hidden && results.every(r=>r.album.title);
+            return !!testSearchId && !$('searchPanel').hidden && results.every(r=>r.singer?.name || r.album.title);
         })()");
         if(ready!="true")return false;
         await core.CallDevToolsProtocolMethodAsync("Input.dispatchKeyEvent","{\"type\":\"keyDown\",\"key\":\"Enter\",\"code\":\"Enter\",\"windowsVirtualKeyCode\":13}");
@@ -1309,14 +1373,19 @@ internal sealed partial class Shelf : Form
         await Task.Delay(60);
         bool confirmed=await core.ExecuteScriptAsync("!pendingPlay && !$('status').classList.contains('pending')")=="true";
         var centerPoint=json.Deserialize<int[]>(await core.ExecuteScriptAsync("(()=>{const r=nodes.get(testPullId).getBoundingClientRect();return [Math.round(r.x+r.width/2),Math.round(r.y+r.height/2)]})()"));
+        int beforeOpens=verifiedOpens,beforeToggles=verifiedToggles;
+        var beforeMode=sizeMode;
+        await core.ExecuteScriptAsync("window.beforePullId=visible[wrap(Math.round(cursor),visible.length)].id");
+        const string unchanged="!pendingPlay && visible[wrap(Math.round(cursor),visible.length)].id===beforePullId";
         bool upCenter=await VerifyDrag(centerPoint,-58);
         await Task.Delay(120);
-        upCenter=upCenter && verifiedOpens==3 && await core.ExecuteScriptAsync("pendingPlay?.id===testPullId")=="true";
-        await core.ExecuteScriptAsync("endPending();window.testPullId=document.elementFromPoint("+point[0]+","+point[1]+").closest('.cover').dataset.id");
+        upCenter=upCenter && lyrics!=null && lyrics.Visible && !miniMode && sizeMode==beforeMode &&
+            verifiedOpens==beforeOpens && verifiedToggles==beforeToggles && await core.ExecuteScriptAsync(unchanged)=="true";
+        await core.ExecuteScriptAsync("window.testPullId=document.elementFromPoint("+point[0]+","+point[1]+").closest('.cover').dataset.id");
         bool upSide=await VerifyDrag(point,-58);
         await Task.Delay(750);
-        upSide=upSide && verifiedOpens==4 && await core.ExecuteScriptAsync("pendingPlay?.id===testPullId && visible[wrap(Math.round(cursor),visible.length)].id===testPullId")=="true";
-        await core.ExecuteScriptAsync("endPending()");
+        upSide=upSide && !miniMode && sizeMode==beforeMode && verifiedOpens==beforeOpens && verifiedToggles==beforeToggles &&
+            await core.ExecuteScriptAsync(unchanged+" && testPullId!==beforePullId")=="true";
         bool paneOpened=lyrics!=null && lyrics.Visible;
         if(paneOpened)lyrics.PinButton.PerformClick();
         bool sharedPin=paneOpened && lyrics.IsPinned && Desktop.IsTopmost(Handle);

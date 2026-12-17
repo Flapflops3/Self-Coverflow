@@ -27,16 +27,64 @@ internal sealed class LyricsPane : Form
     bool moving,fetching,openToggle=true,attached=true,reduce;
     Action<string[],int,string> publish;
     int session,sheetVersion;
-    string SheetKey {get{return session+"-"+sheetVersion;}}
+    bool external;
+    string externalKey="";
+    Action<string,int> externalSeek;
+    string SheetKey {get{return external?externalKey:session+"-"+sheetVersion;}}
+    // The player owns the clock and the seek targets. Never start Apple Music
+    // polling in this mode, including when restoring the window from Bottom.
+    internal void UseExternal(Action<string,int> seek){
+        external=true;externalSeek=seek;
+        poll.Stop();poll.Interval=3000; // One-shot follow delay after manual scrolling.
+    }
+    internal void SetExternal(string title,string[] rows,int first,string key){
+        if(!external || IsDisposed)return;
+        title=title??"";if(string.IsNullOrWhiteSpace(key))key="";
+        bool changed=song!=title || externalKey!=key;
+        // Position-only messages must refer to the sheet already on screen.
+        if(changed && rows==null)return;
+        bool reset=rows!=null && !lines.SequenceEqual(rows);
+        if(reset){
+            lines=rows.Select(row=>row??"").ToArray();
+            measuredWidth=-1;
+        }
+        if(first<0 || first>=lines.Length)first=-1;
+        if(!changed && !reset && this.first==first)return;
+        if(changed || reset){
+            song=title;externalKey=key;
+            pressed=-1;poll.Stop();manualScroll=false;scroll=target=0;
+        }
+        this.first=first;
+        if(publish!=null){publish(lines,first,SheetKey);return;}
+        if(!Visible)return;
+        FollowExternal(changed || reset);
+    }
+    void FollowExternal(bool immediate){
+        if(!manualScroll && (first>=0 || externalKey.Length>0)){
+            MeasureLines();
+            if(immediate)scroll=target=first>=0?offsets[first]:0;
+            else ScrollTo(first);
+        }
+        Invalidate();
+    }
+    void SeekExternal(string key,int index){
+        if(IsDisposed || externalSeek==null || externalKey.Length==0 || key!=externalKey || index<0 || index>=lines.Length)return;
+        poll.Stop();manualScroll=false;
+        if(index==first && Visible)FollowExternal(false);
+        externalSeek(key,index);
+    }
     internal void StartEmbedded(Action<string[],int,string> deliver,int id){
         slide.Stop();if(Visible)Hide();foldOrigin=null;Region=null;
-        publish=deliver;session=id;publish(lines,first,SheetKey);poll.Start();var pending=UpdateText();
+        publish=deliver;session=id;publish(lines,first,SheetKey);
+        if(external){poll.Stop();manualScroll=false;return;}
+        poll.Start();var pending=UpdateText();
     }
     internal void StopEmbedded(){
         poll.Stop();slide.Stop();poll.Dispose();slide.Dispose();Dispose();
         if(!fetching && access.opened.Count>0)Task.Run((Action)CloseSource);
     }
     internal async Task SeekEmbedded(string key,int index){
+        if(external){SeekExternal(key,index);return;}
         if(key==SheetKey && snapshot!=null && index>=0 && index<lines.Length)await Seek(index,snapshot);
     }
     readonly MusicClient.LyricsAccess access=new MusicClient.LyricsAccess();
@@ -113,7 +161,10 @@ internal sealed class LyricsPane : Form
         };
         Controls.Add(BottomButton);
 #endif
-        poll.Tick+=async delegate{await UpdateText();};
+        poll.Tick+=async delegate{
+            if(external){poll.Stop();manualScroll=false;FollowExternal(false);}
+            else await UpdateText();
+        };
         slide.Tick+=delegate{
             reveal=reduce?1:1-Math.Pow(1-Math.Min(1,(DateTime.UtcNow-revealStart).TotalMilliseconds/230),3);
             if(attached)SetBoundsFromShelf();
@@ -129,9 +180,11 @@ internal sealed class LyricsPane : Form
     int Px(int value){return (int)Math.Round(value*scale);}
     internal void Start(bool pinned,Form shelfOwner){
         bool restoring=publish!=null;
-        publish=null;measuredWidth=-1;PositionFoldHeader(0);
+        publish=null;if(!external)measuredWidth=-1;PositionFoldHeader(0);
         revealStart=DateTime.UtcNow.AddMilliseconds(restoring?-230:0);reveal=reduce||restoring?1:.02;SetBoundsFromShelf();
-        Show();SetMode(pinned,shelfOwner);ShowRequested();slide.Start();poll.Start();var pending=UpdateText();
+        Show();SetMode(pinned,shelfOwner);ShowRequested();slide.Start();
+        if(external){FollowExternal(true);return;}
+        poll.Start();var pending=UpdateText();
     }
     internal void ShowRequested(){
         if(WindowState==FormWindowState.Minimized)WindowState=FormWindowState.Normal;
@@ -141,7 +194,7 @@ internal sealed class LyricsPane : Form
         Desktop.Raise(Handle);
         openToggle=true;
     }
-    internal void SetSong(string title){if(song!=title){song=title;seekVersion++;sheetVersion++;seekTarget=-1;snapshot=pressedSheet=null;tracker=new MusicClient.LyricTracker();lines=new string[0];first=-1;target=scroll=0;measuredWidth=-1;if(publish!=null)publish(lines,first,SheetKey);else Invalidate();}}
+    internal void SetSong(string title){if(!external && song!=title){song=title;seekVersion++;sheetVersion++;seekTarget=-1;snapshot=pressedSheet=null;tracker=new MusicClient.LyricTracker();lines=new string[0];first=-1;target=scroll=0;measuredWidth=-1;if(publish!=null)publish(lines,first,SheetKey);else Invalidate();}}
     internal void SetMode(bool pinned,Form shelfOwner){
         Owner=shelfOwner;
         Desktop.SetPinned(Handle,pinned);
@@ -219,9 +272,9 @@ internal sealed class LyricsPane : Form
         rect.Height=h;
         if(IsHandleCreated)Desktop.Place(Handle,rect);else Bounds=rect;
     }
-    void CloseSource(){try{access.Close();}catch(InvalidOperationException){}catch(System.Runtime.InteropServices.COMException){}}
+    void CloseSource(){if(external)return;try{access.Close();}catch(InvalidOperationException){}catch(System.Runtime.InteropServices.COMException){}}
     async Task UpdateText(){
-        if(fetching||IsDisposed)return;
+        if(external || fetching || IsDisposed)return;
         fetching=true;var source=tracker;int revision=seekVersion;string before=song;bool firstRead=openToggle;openToggle=false;
         try{
             var data=await Task.Run(()=>MusicClient.ReadLyrics(source,firstRead,access));
@@ -291,10 +344,12 @@ internal sealed class LyricsPane : Form
     }
     protected override void OnMouseWheel(MouseEventArgs e){
         base.OnMouseWheel(e);manualScroll=true;manualUntil=DateTime.UtcNow.AddSeconds(3);
+        if(external){MeasureLines();poll.Stop();poll.Start();}
         target=Math.Max(0,Math.Min(offsets[offsets.Length-1]-Px(40),target-e.Delta*scale*.7f));slide.Start();
     }
     int HitLine(Point point){
-        if(snapshot==null || snapshot.Buttons==null || point.Y<Px(40))return -1;
+        if(point.Y<Px(40))return -1;
+        if(external ? externalKey.Length==0 || externalSeek==null : snapshot==null || snapshot.Buttons==null)return -1;
         MeasureLines();
         float offset=point.Y-Px(42)+scroll;
         int hit=Array.BinarySearch(offsets,offset);
@@ -339,8 +394,9 @@ internal sealed class LyricsPane : Form
     protected override async void OnMouseUp(MouseEventArgs e){
         base.OnMouseUp(e);
         int line=pressed;var sheet=pressedSheet;pressed=-1;pressedSheet=null;
-        if(e.Button==MouseButtons.Left && line>=0 && sheet!=null && Math.Abs(e.X-pressPoint.X)<Px(6) && Math.Abs(e.Y-pressPoint.Y)<Px(6)){
-            await Seek(line,sheet);return;
+        if(e.Button==MouseButtons.Left && line>=0 && Math.Abs(e.X-pressPoint.X)<Px(6) && Math.Abs(e.Y-pressPoint.Y)<Px(6)){
+            if(external){if(line==HitLine(e.Location))SeekExternal(externalKey,line);return;}
+            if(sheet!=null){await Seek(line,sheet);return;}
         }
         moving=false;Capture=false;if(attached)SetBoundsFromShelf();
     }

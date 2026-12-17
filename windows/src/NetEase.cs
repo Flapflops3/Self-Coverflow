@@ -29,21 +29,24 @@ internal static class NetEase
     }
     // NetEase may return only the first page of song objects alongside the full ID list.
     public class Item { public long id {get;set;} public string name {get;set;} public string picUrl {get;set;} }
-    public class Song : Item { public Item al {get;set;} public Item[] ar {get;set;} }
+    public class Song : Item { public Item al {get;set;} public Item[] ar {get;set;} public string snippet; public string[] lyrics {get;set;} }
     public class Playlist { public Item[] trackIds {get;set;} public Song[] tracks {get;set;} }
-    public class SearchResult { public Song[] songs {get;set;} }
+    public class SearchResult { public Item[] artists {get;set;} public Song[] songs {get;set;} }
     public class TimedText { public string lyric {get;set;} }
     public class StreamInfo { public long id {get;set;} public string url {get;set;} public object freeTrialInfo {get;set;} }
     public class Response {
         public int code {get;set;}
         public Playlist playlist {get;set;}
+        public Item album {get;set;}
+        public Item[] hotAlbums {get;set;}
+        public bool more {get;set;}
         public SearchResult result {get;set;}
         public TimedText lrc {get;set;}
         public Song[] songs {get;set;}
         public StreamInfo[] data {get;set;}
     }
 
-    static async Task<Response> Read(string route,CancellationToken token){
+    internal static async Task<Response> Read(string route,CancellationToken token){
         using(var response=await client.GetAsync(route,token).ConfigureAwait(false)){
             response.EnsureSuccessStatusCode();
             var body=await response.Content.ReadAsStringAsync().ConfigureAwait(false);
@@ -111,9 +114,9 @@ internal static class NetEase
         return songs.Where(s=>s!=null && s.id>0 && s.al!=null && s.al.id>0)
             .GroupBy(s=>s.al.id).Select(group=>{
                 var album=group.First().al;
-                var cover=MediaUrl(album.picUrl);
+                var cover=group.Select(s=>MediaUrl(s.al.picUrl)).FirstOrDefault(url=>url!=null);
                 var tracks=group.Select(s=>new {
-                    id=Id(s.id),title=s.name,
+                    id=Id(s.id),title=s.name,s.snippet,
                     artist=String.Join(", ",(s.ar ?? new Item[0]).Select(a=>a.name))
                 }).ToArray();
                 return (object)new {
@@ -176,6 +179,8 @@ internal sealed partial class Shelf
                     string url=known?await NetEase.Stream(id,token):null;
                     if(!token.IsCancellationRequested)Post(new {type="netStream",serial,url});
                 }else{
+                    var previousResults=netEaseResults;
+                    var previousActive=activeResults;
                     NetEase.Song[] songs;
                     if(kind=="personal"){
                         if(listenerId<=0 || !myLists.Contains(id))throw new InvalidDataException();
@@ -191,7 +196,14 @@ internal sealed partial class Shelf
                     if(token.IsCancellationRequested || IsDisposed || Disposing)return;
                     var ids=new HashSet<long>(songs.Where(s=>s!=null).Select(s=>s.id));
                     if(search && groups.Length>0)netEaseResults=songs.Where(s=>s!=null && s.al!=null).ToArray();
-                    if(!search){netEaseSongs=ids;netEaseResults=new NetEase.Song[0];activeResults.Clear();}
+                    if(!search && groups.Length>0){
+                        netEaseSongs=ids;
+                        // An independent artist lookup can finish during a playlist import.
+                        if(previousResults==netEaseResults && previousActive==activeResults){
+                            netEaseResults=new NetEase.Song[0];activeResults.Clear();
+                        }
+                    }
+                    if(groups.Length>0)IndexProviderArt(search?legacyArt:collectionArt,songs,null);
                     view.CoreWebView2.PostWebMessageAsJson(payload);
                 }
             }catch(Exception ex){

@@ -22,6 +22,7 @@ final class Shelf: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavigati
     var ready=false,reading=false,polling=false,attachedLyrics=true
     var pinned=false,mode="classic",revision=0
     var lastTrack="",lyricsTrack="",lastState=Data(),lastRead=Date.distantPast
+    var playerLyrics=""
     var source="apple",sourceRevision=0
     var albumByTrack=[String:String](), tracksByAlbum=[String:[String]]()
     var origin=NSPoint.zero,anchor=NSPoint.zero
@@ -74,7 +75,10 @@ final class Shelf: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavigati
         }
         applyLevel();resize(mode,animated:false)
         lyrics=LyricPanel(title:tr("歌词","Lyrics"))
-        lyrics.seek={ [weak self] sec,id in self?.run(["seek",String(sec),id]) }
+        lyrics.seek={ [weak self] sec,id in
+            guard let self,self.source=="apple",!id.isEmpty else{return}
+            self.run(["seek",String(sec),id])
+        }
         window.makeKeyAndOrderFront(nil)
         web.load(URLRequest(url:URL(string:"shelf://ui/index.html")!))
         if smoke {DispatchQueue.main.asyncAfter(deadline:.now()+30){exit(7)}}
@@ -139,6 +143,11 @@ final class Shelf: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavigati
                 let state=(try? LocalPlayer.state(selected)) ?? ["available":false]
                 DispatchQueue.main.async {
                     self.polling=false;guard self.sourceRevision==generation else{return}
+                    let text=state["lyrics"] as? String ?? ""
+                    if self.playerLyrics != text {
+                        self.playerLyrics=text
+                        if self.lyrics.panel.isVisible {self.loadPlayerLyrics()}
+                    }
                     let serial=(try? JSONSerialization.data(withJSONObject:state,options:.sortedKeys)) ?? Data()
                     if self.lastState != serial {self.lastState=serial;self.post(["type":"media","state":state])}
                     else {self.post(["type":"playbackCheck","playing":state["playing"] ?? false])}
@@ -167,14 +176,18 @@ final class Shelf: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavigati
             } catch {DispatchQueue.main.async{self.polling=false}}
         }
     }
+    func loadPlayerLyrics() {
+        lyrics.load(playerLyrics,trackID:"",fallback:tr("当前歌曲暂无可用歌词","No lyrics available for this track"),seekable:false)
+    }
     func loadLyrics(_ id:String) {
-        guard id != lyricsTrack else{return};lyricsTrack=id
+        guard source=="apple",id != lyricsTrack else{return};lyricsTrack=id
+        let generation=sourceRevision
         let fallback=tr("音乐未提供这首歌的歌词。","Music has no readable lyrics for this track.")
         lyrics.load("",trackID:id,fallback:fallback)
         guard !id.isEmpty else{return}
         work.async {
             let text=(try? Music.script(["lyrics"])).map{String(decoding:$0,as:UTF8.self)} ?? ""
-            DispatchQueue.main.async {if self.lyricsTrack==id {self.lyrics.load(text,trackID:id,fallback:fallback)}}
+            DispatchQueue.main.async {if self.sourceRevision==generation,self.lyricsTrack==id {self.lyrics.load(text,trackID:id,fallback:fallback)}}
         }
     }
     func run(_ args:[String],serial:Int?=nil){
@@ -188,6 +201,7 @@ final class Shelf: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavigati
         source=value;sourceRevision+=1
         if !source.isEmpty{defaults.set(source,forKey:"source")}
         inlineLyrics=false;lyrics.publish=nil
+        playerLyrics=""
         lyrics.panel.orderOut(nil);lyricsTrack="";lastTrack="";lastState=Data();lastRead = .distantPast
         albumByTrack=[:];tracksByAlbum=[:];resources.allowed=[]
         post(["type":"source","source":source])
@@ -201,7 +215,7 @@ final class Shelf: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavigati
         }
         if source != "apple" {
             let command=f[0]
-            if ["lyrics","open"].contains(command){return}
+            if command=="open"{return}
             if ["resume","toggle","previousTrack","nextTrack","repeatOne","repeatAlbum","repeatOff"].contains(command){
                 let selected=source,generation=sourceRevision
                 work.async {
@@ -223,6 +237,7 @@ final class Shelf: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavigati
         case "miniMode":
             guard f.count==2 else{return}
             miniMode=f[1]=="on";miniSlide=nil
+            if miniMode && source != "apple" {lyrics.panel.orderOut(nil)}
             if !miniMode && f[1]=="restore" && inlineLyrics {attachLyrics();lyrics.panel.orderFront(nil)}
         case "miniFolded":
             if miniMode && lyrics.panel.isVisible {post(["type":"carryLyrics"])}
@@ -248,7 +263,7 @@ final class Shelf: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavigati
                 let n=part.split(separator:",").compactMap{Double($0)}.map{CGFloat($0)/10000}
                 guard n.count==5 else{continue}
                 let top=n[1]*frame.height,height=n[3]*frame.height
-                if path.isEmpty && lyrics.panel.isVisible {
+                if path.isEmpty && source=="apple" && lyrics.panel.isVisible {
                     if lyricsFoldOrigin == nil {lyrics.panel.order(.below,relativeTo:window.windowNumber)}
                     let origin=lyricsFoldOrigin ?? lyrics.panel.frame
                     lyricsFoldOrigin=origin
@@ -311,7 +326,10 @@ final class Shelf: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavigati
             }
         case "toggle":if !smoke {run(["toggle"])}
         case "lyrics":
-            attachLyrics();lyrics.panel.orderFront(nil);lyricsTrack="!";loadLyrics(lastTrack)
+            guard !miniMode,!source.isEmpty else{return}
+            if source=="apple" {lyricsTrack="!";loadLyrics(lastTrack)}
+            else {loadPlayerLyrics()}
+            attachLyrics();lyrics.panel.orderFront(nil)
         case "close":NSApp.terminate(nil)
         default:break
         }

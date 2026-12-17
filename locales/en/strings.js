@@ -1,4 +1,21 @@
 const ui = Object.freeze({
+  "save":{
+    "libraryAdd": "Hold to add to your library",
+    "libraryRemove": "Keep holding to review removal",
+    "removeTitle": "Remove from Library?",
+    "cancel": "Cancel",
+    "confirm": "Remove",
+    "removeWarning": "This removes the album from your Apple Music library across synced devices. Songs may also leave playlists and Favorites",
+    "fromLibrary": "Removed from library",
+    "libraryChanged": "Album changed · Select it again",
+    "approval": "Open Apple Music to confirm removal ↗",
+    "existingApproval": "Review the open Apple Music prompt ↗",
+    "approvalBlocked": "Finish the open prompt in Apple Music, then try again",
+    "libraryUnconfirmed": "Library change not confirmed · Check Apple Music",
+    "ambiguous": "Check this album edition in Apple Music",
+    "localOnly": "Manage local files in Apple Music",
+    "inLibrary":"Added to library","busy":"An album is still syncing · Try again when it finishes","direct":"Switch to Direct and sign in to save albums", "appleAction":"Open this album in Apple Music and hold again", "saved": "Album saved", "removed": "Album removed from favorites", "add": "Hold to save this album", "remove": "Keep holding to remove from favorites", "unsupported": "Album favorites unavailable in this player", "login": "Sign in to this player first", "outside": "Favorite this album in Apple Music", "checking": "Checking with the player…", "unconfirmed": "Could not confirm favorites · Check the player", "changed": "Favorites changed · Hold again"},
+  "find":{"online": "Catalog", "library": "Library", "direct": "Switch to the Direct player for playback", "visit": "Outside your library · Open this album in Apple Music", "global": "No library match · Enter to search online","back":"Esc or clear and press Enter to return","artist":"Artist · View albums","empty":"No matches"},
   "playTrack":"Play song",
   "minimize":"Minimize to Bottom",
   "bottom": {
@@ -14,8 +31,8 @@ const ui = Object.freeze({
   "netease": {
     "label": "NetEase Cloud Music · Direct",
     "empty": "Search NetEase Music",
-    "hint": "Enter a song name or paste a public playlist or album link",
-    "input": "Song or playlist link",
+    "hint": "Search by artist, song or lyric, or paste a playlist or album link",
+    "input": "Artist, song, lyric or link",
     "search": "Press Enter to search NetEase",
     "noResults": "No matching songs found",
     "searchFailed": "Search unavailable",
@@ -35,12 +52,12 @@ const ui = Object.freeze({
     "subscription":"QQ Music VIP required for this recording",
     "restricted":"QQ Music did not grant playback for this recording",
     "hint":"Search by song or artist, or paste a public QQ Music album or playlist link",
-    "input":"Song, artist or link",
+    "input":"Artist, song, lyric or link",
     "badLink":"Use a public y.qq.com album or playlist link"
   },
   "catalog": {
     "netease":"NetEase Music", "qqweb":"QQ Music", "kgweb":"KuGou",
-    "empty":"Search songs or artists", "hint":"Enter a title or artist to browse albums", "input":"Search songs or artists",
+    "empty":"Artist, song or lyric", "hint":"Enter a title or artist to browse albums", "input":"Artist, song or lyric",
     "search":"Press Enter to search", "loading":"Searching…", "locked":"Unavailable",
     "unavailable":"This version is unavailable for guest playback", "badLink":"Enter a song title or artist name"
   },
@@ -59,6 +76,7 @@ const ui = Object.freeze({
   "repeatOff": "Repeat off · Turn on album repeat",
   "starting": "Starting playback…",
   "playTimeout": "Apple Music has not confirmed playback.",
+  "playerTimeout": "Playback has not started",
   "playing": "Now playing",
   "paused": "Paused",
   "pause": "Pause Apple Music",

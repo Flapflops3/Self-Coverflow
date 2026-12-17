@@ -15,7 +15,7 @@ window.compactShelf = (() => {
   caption.id='miniCaption';caption.append(title,artist);rail.append(caption);
   const wings=[-1,1].map(sign=>{
     const image=new Image();image.alt='';image.draggable=false;image.hidden=true;
-    image.className='miniWing';image.onerror=()=>{image.hidden=true;};
+    image.className='miniWing';image.onerror=()=>{image.hidden=true;if(fold)artworkFailed(image.dataset.url);};
     main.insertBefore(image,sleeve);
     return {sign,image};
   });
@@ -34,7 +34,7 @@ window.compactShelf = (() => {
   let frame=0,gesture=null,ignoreClick=false,subscribed=false,lastShape='',geometry=null;
   let lyricRows=[],lyricIndex=-1,lyricKey='',trackKey='';
   const photo=sleeve.querySelector('img');
-  photo.onerror=()=>{photo.hidden=true;};
+  photo.onerror=()=>{photo.hidden=true;if(fold)artworkFailed(photo.dataset.url);};
   rail.setAttribute('role','button');rail.tabIndex=0;rail.setAttribute('aria-label',ui.railLyrics);
   function label(){
     const description=mini?ui.handleMini:docked?ui.handleWidth:handle.getAttribute('data-width-label');
@@ -47,10 +47,10 @@ window.compactShelf = (() => {
   function art(){
     const playing=currentAlbum();
     const album=playing && (source!=='apple' || !playing.temporary || media.playing) ? playing :
-      (visible[index]?.temporary?visible.find(a=>a.cover || a.localArtwork):visible[index]);
+      (visible[index]?.temporary?visible.find(a=>sleeveArt(a)):visible[index]);
     title.textContent=(playing===album && media.title) || album?.title || playerName(source);
     artist.textContent=media.artist || album?.artist || playerName(source);
-    const url=album?.cover ? 'https://art.local/'+encodeURIComponent(album.cover) : album?.localArtwork || media.artwork || '';
+    const url=sleeveArt(album) || (album===playing && usableArt(media.artwork)) || '';
     if(url!==(photo.dataset.url || '')){
       photo.dataset.url=url;photo.hidden=!url;
       tint.hidden=!url;
@@ -59,7 +59,7 @@ window.compactShelf = (() => {
     const center=visible.findIndex(a=>a.id===album?.id);
     for(const {sign,image} of wings){
       const item=center>=0 && visible.length>2?visible[wrap(center+sign,visible.length)]:null;
-      const art=item?.cover?'https://art.local/'+encodeURIComponent(item.cover):item?.localArtwork || '';
+      const art=sleeveArt(item);
       if((image.dataset.url || '')===art)continue;
       image.hidden=!art;image.dataset.url=art;
       if(art)image.src=art;else image.removeAttribute('src');
@@ -327,9 +327,10 @@ window.compactShelf = (() => {
   window.addEventListener('blur',()=>finish({},true));
   new MutationObserver(()=>{if(fold)paint();}).observe(options,{attributes:true,attributeFilter:['hidden']});
   new ResizeObserver(()=>{if(fold){geometry=bounds();paint();}}).observe(main);
+  window.addEventListener('shelf-art-change',()=>{if(fold && !gesture && !frame)art();});
   widgetEvents.addEventListener('message',({data:x})=>{
     if(x.type==='foldShelf' && !mini && !gesture && docked && !widthMoving && document.body.dataset.mode==='classic'){
-      geometry=bounds();art();settle(true,false,x.lyrics && isCatalog()?()=>settle(true,true):null);
+      geometry=bounds();art();settle(true,false);
     }else if(x.type==='widthMotion'){widthMoving=x.active;}
     else if(x.type==='dock'){
       docked=!!x.bottom;label();
@@ -343,7 +344,7 @@ window.compactShelf = (() => {
     }
     else if(x.type==='miniLyrics' && subscribed)sheet(x.lines,x.first,x.key);
     else if(x.type==='netLyricsFrame' && isCatalog() && (opened || reveal>0))sheet(x.lines,x.first,x.key);
-    else if(['media','source','library'].includes(x.type)){
+    else if(['media','source','library','libraryArt','lookupArt'].includes(x.type)){
       if(fold && !gesture && !frame)art();
       const key=JSON.stringify([source,media.title,media.artist]);
       if(trackKey!==key){trackKey=key;sheet([],-1);subscribe(opened);}

@@ -59,10 +59,11 @@ internal sealed partial class Shelf {
             int size=(int)Math.Round(ratio*44);
             foreach(int left in new[]{area.Left,area.Left+700,area.Right-size}){
                 var button=new Rectangle(left,area.Bottom,size,size);
-                if(!button.Contains(TaskbarSlot.Place(button,area,area,ratio)))return false;
+                var icon=TaskbarSlot.Place(button,ratio);
+                if(icon.IsEmpty || !button.Contains(icon))return false;
                 layouts++;
             }
-            if(!area.Contains(TaskbarSlot.Place(Rectangle.Empty,area,area,ratio)))return false;
+            if(!TaskbarSlot.Place(Rectangle.Empty,ratio).IsEmpty)return false;
             layouts++;
         }
         await Task.Delay(500);

@@ -54,12 +54,27 @@ internal static class Playback
         Func<string,string,bool> same=(a,b)=>!String.IsNullOrWhiteSpace(a) && String.Equals(a.Trim(),(b??"").Trim(),StringComparison.OrdinalIgnoreCase);
         var candidates=albums.Where(a=>same(a.title,s.album)).ToList();
         string key=Album.TrackKey(s.title,s.artist);
-        var found=candidates.Where(a=>same(a.artist,s.artist) || a.songs.Contains(key)).ToList();
+        // An exact track disambiguates two editions with the same album credit.
+        var found=candidates.Where(a=>a.songs.Contains(key)).Take(2).ToList();
         if(found.Count==1) return found[0];
-        if(candidates.Count==1) return candidates[0];
+        found=candidates.Where(a=>same(a.artist,s.albumArtist) || same(a.artist,s.artist)).Take(2).ToList();
+        if(found.Count==1) return found[0];
+        // A title alone (e.g. "Greatest Hits") must not resume another
+        // artist's album. Retain a fallback for missing or compound credits.
+        if(candidates.Count==1 && (String.IsNullOrWhiteSpace(s.artist) && String.IsNullOrWhiteSpace(s.albumArtist)
+            || candidates[0].TrackIndex(s.title,s.artist)>=0))return candidates[0];
         if(!String.IsNullOrWhiteSpace(s.album)) return null;
         found=albums.Where(a=>a.songs.Contains(key)).Take(2).ToList();
         return found.Count==1?found[0]:null;
+    }
+    static string ThumbnailMime(byte[] data){
+        if(data==null || data.Length<12)return null;
+        if(data[0]==0xff && data[1]==0xd8 && data[2]==0xff)return "image/jpeg";
+        if(BitConverter.ToUInt64(data,0)==0x0a1a0a0d474e5089UL)return "image/png";
+        var signature=System.Text.Encoding.ASCII.GetString(data,0,12);
+        if(signature.StartsWith("GIF87a",StringComparison.Ordinal) || signature.StartsWith("GIF89a",StringComparison.Ordinal))return "image/gif";
+        if(signature.StartsWith("RIFF",StringComparison.Ordinal) && signature.EndsWith("WEBP",StringComparison.Ordinal))return "image/webp";
+        return null;
     }
     static async Task<string> ReadArtwork(IRandomAccessStreamReference reference)
     {
@@ -69,8 +84,8 @@ internal static class Playback
             using(var reader=new DataReader(stream.GetInputStreamAt(0))) {
                 uint size=await AsTask<uint>(reader.LoadAsync((uint)stream.Size));
                 var data=new byte[size];reader.ReadBytes(data);
-                if(size<8) return null;
-                string mime=data[0]==0xff && data[1]==0xd8?"image/jpeg":data[0]==0x89 && data[1]==0x50?"image/png":null;
+                if(size!=stream.Size)return null;
+                string mime=ThumbnailMime(data);
                 return mime==null?null:"data:"+mime+";base64,"+Convert.ToBase64String(data);
             }
         }
@@ -112,11 +127,20 @@ internal static class Playback
         int revision=artRevision;
         var p=await AsTask<GlobalSystemMediaTransportControlsSessionMediaProperties>(session.TryGetMediaPropertiesAsync());
         if(p==null)return new MediaState();
-        string key=String.Join("\n",source,p.Title,p.Artist,p.AlbumTitle);
+        string key=String.Join("\n",source,p.Title,p.Artist,p.AlbumTitle,p.AlbumArtist);
+        if(revision!=artRevision)return null;
         if(key!=localArtKey || revision!=cachedRevision || localArt==null){
-            try{localArt=await ReadArtwork(p.Thumbnail);}
-            catch(Exception ex){Debug.WriteLine(ex);localArt=null;}
-            localArtKey=key;cachedRevision=revision;
+            string thumbnail=null;
+            try{thumbnail=await ReadArtwork(p.Thumbnail);}
+            catch(Exception ex){Debug.WriteLine(ex);}
+            // A newer media event has already queued another read. Discard
+            // both the stale labels and the stale thumbnail together.
+            if(revision!=artRevision)return null;
+            if(thumbnail!=null || localArtKey!=key)localArt=thumbnail;
+            localArtKey=key;
+            // Keep the same track's last image through transient null reads,
+            // but retry on the next poll even if Windows emits no new event.
+            cachedRevision=thumbnail==null?-1:revision;
         }
         var info=session.GetPlaybackInfo();
         var controls=info.Controls;
@@ -159,10 +183,11 @@ internal static class Playback
         var s=await Session();
         if(s==null) return new MediaState();
         var p=await AsTask<GlobalSystemMediaTransportControlsSessionMediaProperties>(s.TryGetMediaPropertiesAsync());
+        if(p==null)return new MediaState();
         var i=s.GetPlaybackInfo();
         var state=new MediaState {available=true,playing=i.PlaybackStatus==GlobalSystemMediaTransportControlsSessionPlaybackStatus.Playing,
             paused=i.PlaybackStatus==GlobalSystemMediaTransportControlsSessionPlaybackStatus.Paused,
-            canPlay=i.Controls.IsPlayEnabled,canPause=i.Controls.IsPauseEnabled,title=p.Title,album=p.AlbumTitle,artist=p.Artist};
+            canPlay=i.Controls.IsPlayEnabled,canPause=i.Controls.IsPauseEnabled,title=p.Title,album=p.AlbumTitle,artist=p.Artist,albumArtist=p.AlbumArtist};
         // The idle Apple Music session sometimes advertises a localized UI label as a track.
         if(!state.playing && String.IsNullOrWhiteSpace(state.album) &&
            (String.IsNullOrWhiteSpace(state.artist) || state.artist=="Apple Music") &&
@@ -204,12 +229,25 @@ internal static class Playback
         return session!=null && await AsTask<bool>(session.TryPlayAsync());
     }
 
+    internal static async Task<GlobalSystemMediaTransportControlsSession> PlayingSession()
+    {
+        var session=await Session();
+        return session!=null && session.GetPlaybackInfo().PlaybackStatus==GlobalSystemMediaTransportControlsSessionPlaybackStatus.Playing?session:null;
+    }
+
     internal static async Task<double> TrackPosition()
     {
-        double position=await Task.Run(()=>MusicClient.Scrubber());
-        if(position>=0)return position;
-        var session=await Session();
-        return session==null?-1:session.GetTimelineProperties().Position.TotalSeconds;
+        // WinUI can replace the scrubber between finding it and reading
+        // its value. Treat that just like an absent control.
+        try{
+            double position=await Task.Run(()=>MusicClient.Scrubber());
+            if(position>=0 && !Double.IsInfinity(position))return position;
+        }catch(Exception e){Debug.WriteLine(e.GetType().Name);}
+        try{
+            var session=await Session();
+            var timeline=session==null?null:session.GetTimelineProperties();
+            return timeline==null?-1:timeline.Position.TotalSeconds;
+        }catch(Exception e){Debug.WriteLine(e.GetType().Name);return -1;}
     }
 
     internal static async Task<bool> PauseForSwitch(Func<bool> cancelled)

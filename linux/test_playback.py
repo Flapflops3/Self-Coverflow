@@ -10,7 +10,6 @@ from pathlib import Path
 lang = sys.argv[1]
 installed = Path(os.environ.get('SHELF_TEST_PACKAGE', '/usr/share/self-coverflow-' + lang))
 sys.path.insert(0, str(installed))
-from shelf import Shelf, GLib
 
 
 def until(predicate, label):
@@ -52,6 +51,9 @@ with tempfile.TemporaryDirectory() as folder:
     os.environ['XDG_CONFIG_HOME'] = folder
     os.environ['XDG_DATA_HOME'] = folder + '/data'
     os.environ['XDG_CACHE_HOME'] = folder + '/cache'
+    # GLib caches the XDG directories when GTK is imported.
+    from shelf import Shelf, GLib
+    assert Path(GLib.get_user_config_dir()) == Path(folder)
     files = []
     for number in (1, 2):
         track = f'{folder}/{number}.mp3'

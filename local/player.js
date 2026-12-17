@@ -23,20 +23,22 @@ window.filesPlayer = (() => {
   let repeatMode=localStorage.getItem('files-repeat') || 'off';
   function status(){
     emit('media',{state:{
-      available:!!track,title:track?.title || '',albumId:album?.id,album:album?.title,artist:track?.artist,
+      available:!!track,title:track?.title || '',trackId:track?.id,albumId:album?.id,album:album?.title,artist:track?.artist,
       playing,paused:!!track && !playing,canPlay:albums.size>0,canPause:playing,
       canStep:(album?.tracks.length || 0)>1,canRepeat:albums.size>0,repeatMode
     }});
   }
   function play(group,index){
-    if(!group || !group.tracks[index])return;
+    if(!group?.tracks[index]){emit('playFailed',{serial,message:copy.error});return;}
     album=group;track=group.tracks[index];ended=false;playing=false;
     host('filePlay:'+ ++generation +':'+track.id);
   }
   function command(value){
     if(value.startsWith('open:')){
       const split=value.indexOf(':',5);serial=Number(value.slice(5,split));
-      play(albums.get(value.slice(split+1)),0);
+      const key=value.slice(split+1),last=key.lastIndexOf(':');
+      if(albums.has(key))play(albums.get(key),0);
+      else play(albums.get(key.slice(0,last)),Number(key.slice(last+1)));
     }else if(value.startsWith('resume:')){
       serial=Number(value.slice(7));
       if(track && !ended)host('fileResume');
@@ -71,7 +73,17 @@ window.filesPlayer = (() => {
         group.tracks.sort((a,b)=>a.disc-b.disc || a.number-b.number || a.title.localeCompare(b.title) || a.id.localeCompare(b.id));
         albums.set(group.id,group);
       }
-      if(album && albums.has(album.id))album=albums.get(album.id);
+      if(track){
+        // Rescans can reorder a disc or move a track to a different album.
+        const next=albums.get(album.id);
+        album=next?.tracks.some(t=>t.id===track.id)?next:
+          [...albums.values()].find(a=>a.tracks.some(t=>t.id===track.id));
+        track=album?.tracks.find(t=>t.id===track.id);
+        if(!track){
+          ++generation;host('filePause');playing=ended=false;
+          emit('playFailed',{serial,message:copy.error});
+        }
+      }
       emit('library',{albums:[...albums.values()]});status();
       if(data.skipped)notice(copy.skipped(data.skipped));
     }else if(data.type==='fileScan'){notice(copy.scan);}

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
@@ -9,7 +9,7 @@ using Element=NativeUI.IUIAutomationElement;
 using Property=NativeUI.UIA_PropertyIds;
 using PatternId=NativeUI.UIA_PatternIds;
 
-internal static class MusicClient
+internal static partial class MusicClient
 {
     [DllImport("user32.dll",CharSet=CharSet.Unicode)] static extern IntPtr FindWindowEx(IntPtr parent,IntPtr previous,string cls,string title);
     [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr handle,out int pid);
@@ -64,6 +64,11 @@ internal static class MusicClient
         if(root==null || cancelled())return null;
         var current=AlbumButton(root,album,uniqueTitle);
         if(current!=null && !cancelled())return current;
+        return OpenFromLibrary(root,album,uniqueTitle,cancelled);
+    }
+    static Element OpenFromLibrary(Element root,Album album,bool uniqueTitle,Func<bool> cancelled,
+        Func<Element,string,bool> removalMatch=null,Func<Element> removalHeader=null)
+    {
         var nav=Id(root,"Sidebar_Library_Albums");
         if(nav==null){
             var header=Pattern<IUIAutomationExpandCollapsePattern>(Id(root,"Sidebar_Header_Library"),PatternId.UIA_ExpandCollapsePatternId);
@@ -74,20 +79,24 @@ internal static class MusicClient
         if(select==null || cancelled())return null;
         // Apple Music keeps Albums selected while showing a library album's detail page.
         // Selecting it again leaves that page open. Back restores the album grid.
-        if(select.CurrentIsSelected!=0 && Id(root,"ContainerDetailHeaderLockupRegularContent")!=null){
+        if(select.CurrentIsSelected!=0 && (Id(root,"ContainerDetailHeaderLockupRegularContent")!=null ||
+            (removalMatch!=null && Id(root,"SingleItemSectionContent")!=null))){
             if(!Invoke(Id(root,"NavigationViewBackButton")))return null;
         }else select.Select();
         Element grid=null;
+        var cards=Client.CreatePropertyCondition(Property.UIA_ClassNamePropertyId,"GridViewItem");
         var libraryGrid=Client.CreateAndCondition(Client.CreatePropertyCondition(Property.UIA_ClassNamePropertyId,"GridView"),
             Client.CreatePropertyCondition(Property.UIA_AutomationIdPropertyId,""));
         for(int i=0;i<24 && !cancelled() && grid==null;i++){
             grid=root.FindFirst(Descendants,libraryGrid);
+            // A store page may still be unloading after Albums was selected.
+            if(removalMatch!=null && grid!=null && (select.CurrentIsSelected==0 ||
+               grid.FindFirst(TreeScope.TreeScope_Children,cards)==null))grid=null;
             if(grid==null)Thread.Sleep(75);
         }
         if(grid==null || cancelled())return null;
         var scroll=Pattern<IUIAutomationScrollPattern>(grid,PatternId.UIA_ScrollPatternId);
         double page=scroll==null?100:Math.Max(.5,Math.Min(100,scroll.CurrentVerticalViewSize));
-        var cards=Client.CreatePropertyCondition(Property.UIA_ClassNamePropertyId,"GridViewItem");
         var cache=Client.CreateCacheRequest();cache.AddProperty(Property.UIA_NamePropertyId);
         double remembered;
         bool tryRemembered=albumPages.TryGetValue(album.title+" "+album.artist,out remembered);
@@ -101,13 +110,17 @@ internal static class MusicClient
                 var item=items.GetElement(n);
                 string label=item.CachedName;
                 if(!string.IsNullOrEmpty(label))albumPages[label]=actual;
-                if(!Matches(label,album,uniqueTitle))continue;
-                var title=Id(item,"TitleTextBlock");
-                if(title==null || !string.Equals(title.CurrentName,album.title,StringComparison.OrdinalIgnoreCase))continue;
+                if(removalMatch!=null){
+                    if(!removalMatch(item,label))continue;
+                }else{
+                    if(!Matches(label,album,uniqueTitle))continue;
+                    var title=Id(item,"TitleTextBlock");
+                    if(title==null || !string.Equals(title.CurrentName,album.title,StringComparison.OrdinalIgnoreCase))continue;
+                }
                 if(cancelled() || !Invoke(item))return null;
                 for(int i=0;i<28 && !cancelled();i++){
-                    var play=AlbumButton(root,album,uniqueTitle);
-                    if(play!=null && !cancelled())return play;
+                    var result=removalHeader!=null?removalHeader():AlbumButton(root,album,uniqueTitle);
+                    if(result!=null && !cancelled())return result;
                     Thread.Sleep(90);
                 }
                 return null;
@@ -121,6 +134,207 @@ internal static class MusicClient
         return null;
     }
 
+#if !LOCAL_FILES
+    static Element FavoriteHeader(Element root,Album album)
+    {
+        var match=Client.CreateOrCondition(Client.CreatePropertyCondition(Property.UIA_AutomationIdPropertyId,"ContainerDetailHeaderLockupRegularContent"),
+                                           Client.CreatePropertyCondition(Property.UIA_AutomationIdPropertyId,"SingleItemSectionContent"));
+        return MatchedHeader(root.FindFirst(Descendants,match),album);
+    }
+    static Element MatchedHeader(Element header,Album album){
+        if(header==null||String.IsNullOrWhiteSpace(album.artist)||String.IsNullOrWhiteSpace(album.title))return null;
+        var rows=header.FindAll(Descendants,Client.CreatePropertyCondition(Property.UIA_ClassNamePropertyId,"TextBlock"));
+        // Some detail headers start with a category label. Only match an
+        // adjacent title/artist pair near the start, never arbitrary descendants.
+        var key=MusicCatalog.ApplePair(album.title,album.artist);
+        string prior=null;
+        for(int i=0;i<Math.Min(4,rows.Length);i++){
+            var label=rows.GetElement(i).CurrentName;
+            if(String.IsNullOrWhiteSpace(label))continue;
+            if(prior!=null && MusicCatalog.ApplePair(prior,label)==key)return header;
+            prior=label;
+        }
+        return null;
+    }
+    static bool RemovalTileMatches(Album album,string label,string title,string artist){
+        if(String.IsNullOrWhiteSpace(title))return false;
+        // Some older grids only expose the artist in the complete tile label.
+        if(String.IsNullOrWhiteSpace(artist))
+            return Matches(label,album,false) && String.Equals(title,album.title,StringComparison.OrdinalIgnoreCase);
+        return MusicCatalog.ApplePair(title,artist)==MusicCatalog.ApplePair(album.title,album.artist);
+    }
+    static Element OpenRemovalHeader(Element root,Album album,Func<bool> cancelled){
+        // Avoid a UIA round-trip per tile. The label is only a shortlist.
+        // Both the tile and the opened header must independently match.
+        var titleKey=MusicCatalog.ApplePair(album.title,"").TrimEnd('\n');
+        return OpenFromLibrary(root,album,false,cancelled,(item,label)=>{
+            if(!String.IsNullOrWhiteSpace(label) && !MusicCatalog.ApplePair(label,"").Contains(titleKey))return false;
+            var title=Id(item,"TitleTextBlock");
+            if(title==null)return false;
+            var artist=Id(item,"SubtitleTextBlock");
+            return RemovalTileMatches(album,label,title.CurrentName,artist==null?null:artist.CurrentName);
+        },()=>FavoriteHeader(root,album));
+    }
+    internal enum LibraryAction { Failed, Requested, NeedsConfirmation, PendingDialog, RemovalSubmitted }
+    // Exact action labels from AMP.Services.pri and AMP.UI.Views.pri (Apple
+    // Music for Windows 1.1792). Never infer an action from a generic toggle.
+    static readonly string[] addLabels={"Add to Library","添加到资料库","加入資料庫","加至資料庫"};
+    static readonly string[] removeLabels={"Delete from Library","从资料库删除","從資料庫中刪除","從資料庫刪除"};
+    static readonly string[] albumLabels={"Pin Album","Unpin Album","置顶专辑","取消置顶专辑","釘選專輯","取消釘選專輯"};
+    static bool LibraryLabel(string name,bool add){
+        return (add?addLabels:removeLabels).Contains((name??"").Trim(),StringComparer.OrdinalIgnoreCase);
+    }
+    static bool CanChangeLibrary(Album album,bool unique,bool add,bool local){
+        if(!unique || album==null || string.IsNullOrWhiteSpace(album.title) || string.IsNullOrWhiteSpace(album.artist))return false;
+        if(add)return !local;
+        return local && (album.firstSong>0 || album.storeAlbum>0 || !string.IsNullOrWhiteSpace(album.cloudId));
+    }
+    static int LibraryMenuIndex(string[] labels,string title,bool add){
+        int index=-1;
+        bool pin=false,play=false;
+        for(int i=0;i<labels.Length;i++){
+            string name=(labels[i]??"").Trim();
+            if(albumLabels.Contains(name,StringComparer.OrdinalIgnoreCase))pin=true;
+            if(name=="Play “"+title+"”" || name=="播放“"+title+"”" || name=="播放「"+title+"」")play=true;
+            if(LibraryLabel(name,!add))return -1;
+            if(!LibraryLabel(name,add))continue;
+            if(index!=-1)return -1;
+            index=i;
+        }
+        // The same delete label occurs on tracks, playlists and videos.
+        // Require an album-specific menu, even if the correct page is behind it.
+        return pin && play?index:-1;
+    }
+    // Some builds expose the confirmation as a Popup containing an
+    // AskUserExplanation text block. A search SuggestionsPopup is not a
+    // confirmation. Existing prompts are never authorized by a new hold.
+    static IUIAutomationCondition LibraryDialogCondition(){
+        return Client.CreateOrCondition(
+            Client.CreatePropertyCondition(Property.UIA_ClassNamePropertyId,"ContentDialog"),
+            Client.CreatePropertyCondition(Property.UIA_AutomationIdPropertyId,"AskUserExplanation"));
+    }
+    static bool LibraryDialog(Element root){
+        return root.CurrentIsEnabled==0 || root.FindFirst(Descendants,LibraryDialogCondition())!=null;
+    }
+    static LibraryAction RequestLibraryAction(Element root,Element item,Album album,bool add,Func<bool> cancelled){
+        if(cancelled() || LibraryDialog(root))return LibraryAction.Failed;
+        var header=FavoriteHeader(root,album);
+        if(header==null)return LibraryAction.Failed;
+        var headerId=add?null:header.GetRuntimeId();
+        var invoke=Pattern<IUIAutomationInvokePattern>(item,PatternId.UIA_InvokePatternId);
+        if(invoke==null || item.CurrentIsEnabled==0 || !LibraryLabel(item.CurrentName,add) ||
+           LibraryDialog(root) || cancelled())return LibraryAction.Failed;
+        var wait=Stopwatch.StartNew();
+        invoke.Invoke();
+        // Keep the transport lock through the native step. An add, a stale
+        // operation, or a late popup can never inherit removal permission.
+        do{
+            Thread.Sleep(95);
+            if(LibraryDialog(root)){
+                if(add || cancelled() || wait.ElapsedMilliseconds>=2500)return LibraryAction.NeedsConfirmation;
+                return FinishRemoval(root,headerId,album,wait,cancelled);
+            }
+        }while(!cancelled() && wait.ElapsedMilliseconds<(add?280:2500));
+        return LibraryAction.Requested;
+    }
+    [DllImport("user32.dll")] static extern bool ShowWindowAsync(IntPtr hwnd,int command);
+    internal static LibraryAction ChangeLibraryAlbum(Album album,bool unique,bool add,bool local,Func<bool> cancelled){
+        if(!CanChangeLibrary(album,unique,add,local) || cancelled())return LibraryAction.Failed;
+        var root=MainWindow();
+        if(root==null)return LibraryAction.Failed;
+        if(root.CurrentIsEnabled==0)return LibraryAction.PendingDialog;
+        var state=new AppleControls(root);
+        if(state["AskUserExplanation"]!=null || state["ContentDialog"]!=null)return LibraryAction.PendingDialog;
+        if(state.Blocked || cancelled())return LibraryAction.Failed;
+        // The minimized app may expose an empty library grid, and invoking
+        // More on a minimized header does not produce a flyout. Restore first,
+        // without activation, only after an explicit removal was approved.
+        var hwnd=root.CurrentNativeWindowHandle;
+        bool restored=false;
+        var outcome=LibraryAction.Failed;
+        try{
+            if(!add && IsIconic(hwnd)){
+                const int ShowNoActivate=4;
+                if(!ShowWindowAsync(hwnd,ShowNoActivate))return LibraryAction.Failed;
+                restored=true;
+                for(int i=0;i<25 && IsIconic(hwnd) && !cancelled();i++)Thread.Sleep(45);
+                if(IsIconic(hwnd) || cancelled())return LibraryAction.Failed;
+                Thread.Sleep(180);
+                root=MainWindow();
+                if(root==null || root.CurrentNativeWindowHandle!=hwnd)return LibraryAction.Failed;
+                state=new AppleControls(root);
+                if(root.CurrentIsEnabled==0 || state["AskUserExplanation"]!=null || state["ContentDialog"]!=null)
+                    return outcome=LibraryAction.PendingDialog;
+                if(state.Blocked || cancelled())return LibraryAction.Failed;
+            }
+            outcome=ChangeOnAlbumPage(root,state,album,add,cancelled);
+            if(outcome==LibraryAction.Failed && LibraryDialog(root))outcome=LibraryAction.PendingDialog;
+            return outcome;
+        }finally{
+            // A native question can appear after Invoke returned. Leave the
+            // client accessible after every request, including delayed prompts.
+            const int ShowMinNoActive=7;
+            if(restored && outcome==LibraryAction.Failed && root!=null && root.CurrentNativeWindowHandle==hwnd &&
+               !IsIconic(hwnd) && !LibraryDialog(root) && GetForegroundWindow()!=hwnd)
+                ShowWindowAsync(hwnd,ShowMinNoActive);
+        }
+    }
+    static LibraryAction ChangeOnAlbumPage(Element root,AppleControls state,Album album,bool add,Func<bool> cancelled){
+        var header=MatchedHeader(state.Header,album);
+        bool openedAlbum=false;
+        if(add && header==null){
+            // Open a uniquely matched album, never a song or playlist result.
+            if(SearchFromPage(album.title,cancelled,null,album,root,state)==null)return LibraryAction.Failed;
+            openedAlbum=true;
+            for(int n=0;n<22 && !cancelled() && header==null;n++){
+                Thread.Sleep(130);
+                header=FavoriteHeader(root,album);
+            }
+        }else if(header==null){
+            header=OpenRemovalHeader(root,album,cancelled);
+        }
+        if(header==null || cancelled())return LibraryAction.Failed;
+        if(LibraryDialog(root))return LibraryAction.PendingDialog;
+        Element more=null,direct=null;
+        int moreCount=0;
+        var buttons=header.FindAll(Descendants,Client.CreatePropertyCondition(Property.UIA_ClassNamePropertyId,"Button"));
+        for(int i=0;i<buttons.Length;i++){
+            var button=buttons.GetElement(i);
+            string name=button.CurrentName;
+            if(IsMoreLabel(name)){more=button;moreCount++;}
+            if(add && LibraryLabel(name,true) && (openedAlbum || (button.CurrentAutomationId=="AddButton" &&
+                MatchedHeader(Id(header,"AlbumDetailHeaderLockupContent"),album)!=null))){
+                if(direct!=null)return LibraryAction.Failed;
+                direct=button;
+            }
+        }
+        if(cancelled() || Find(root,Property.UIA_ClassNamePropertyId,"MenuFlyout")!=null)return LibraryAction.Failed;
+        if(direct!=null)return RequestLibraryAction(root,direct,album,true,cancelled);
+        if(moreCount!=1 || FavoriteHeader(root,album)==null || cancelled() || !Invoke(more))return LibraryAction.Failed;
+        return ChooseLibraryAction(root,album,add,cancelled);
+    }
+    static LibraryAction ChooseLibraryAction(Element root,Album album,bool add,Func<bool> cancelled){
+        var elapsed=Stopwatch.StartNew();
+        while(elapsed.ElapsedMilliseconds<2500 && !cancelled()){
+            Thread.Sleep(85);
+            var menus=root.FindAll(Descendants,Client.CreatePropertyCondition(Property.UIA_ClassNamePropertyId,"MenuFlyout"));
+            if(menus.Length==0)continue;
+            if(menus.Length!=1)return LibraryAction.Failed;
+            var items=menus.GetElement(0).FindAll(Descendants,Client.CreateOrCondition(
+                Client.CreatePropertyCondition(Property.UIA_ClassNamePropertyId,"MenuFlyoutItem"),
+                Client.CreatePropertyCondition(Property.UIA_ClassNamePropertyId,"ToggleMenuFlyoutItem")));
+            var names=new string[items.Length];
+            for(int n=0;n<names.Length;n++)names[n]=items.GetElement(n).CurrentName;
+            int index=LibraryMenuIndex(names,album.title,add);
+            if(index>=0){
+                var action=items.GetElement(index);
+                if(action.CurrentClassName!="MenuFlyoutItem")return LibraryAction.Failed;
+                return RequestLibraryAction(root,action,album,add,cancelled);
+            }
+        }
+        return LibraryAction.Failed;
+    }
+#endif
     internal static bool Play(Album album,bool uniqueTitle,Func<bool> cancelled)
     {
         var button=OpenAlbum(MainWindow(),album,uniqueTitle,cancelled);

@@ -15,10 +15,11 @@ using Fields=System.Collections.Generic.Dictionary<string,object>;
 
 // The shelf can select only returned tracks. Account playback is resolved in
 // the provider profile, and only an approved media URL reaches the audio player.
-internal static class MusicCatalog
+internal static partial class MusicCatalog
 {
     internal sealed class Track {
-        public string id,title,artist,albumId,album,art;
+        public string id,title,artist,albumId,album,art,snippet;
+        public Fields[] singers;
         public int duration;
         public long number;
         public bool locked;
@@ -114,7 +115,7 @@ internal static class MusicCatalog
                 string id=Str(song,"FileHash"),album=Str(song,"AlbumID");
                 if(!Regex.IsMatch(id,"^[a-fA-F0-9]{32}$"))continue;
                 tracks.Add(new Track{id=id,albumId="kg-"+(Regex.IsMatch(album,"^[1-9][0-9]{0,18}$")?album:"single-"+id),
-                    title=Label(song,"SongName"),album=Label(song,"AlbumName"),artist=Label(song,"SingerName"),
+                    singers=Items(song,"Singers").ToArray(),title=Label(song,"SongName"),album=Label(song,"AlbumName"),artist=Label(song,"SingerName"),
                     art=Secure(Str(song,"AlbumImage").Replace("{size}","400"),"imge.kugou.com","imge.kgimg.com"),
                     duration=Num(song,"Duration"),locked=Num(song,"Privilege")==10});
             }
@@ -207,6 +208,9 @@ internal sealed partial class Shelf
     readonly Dictionary<string,CancellationTokenSource> onlineOperations=new Dictionary<string,CancellationTokenSource>();
     MusicCatalog.Track[] hits=new MusicCatalog.Track[0],playingHits=new MusicCatalog.Track[0],imported=new MusicCatalog.Track[0];
     void CancelOnline(){
+        CancelLookup();
+        StopArt(ref libraryArt);
+        ResetProviderArt();
         foreach(var request in onlineOperations.Values.ToArray())request.Cancel();
         onlineOperations.Clear();
         hits=playingHits=imported=new MusicCatalog.Track[0];
@@ -217,7 +221,7 @@ internal sealed partial class Shelf
         if(args.Length!=4 || (source!="qqweb" && source!="kgweb") || args[0]!=source ||
            !int.TryParse(args[2],out serial) || args[3].Length>1200 || args[3].Length==0)return;
         string kind=args[1],provider=source;
-        bool import=kind=="personal" || (provider=="qqweb" && (kind=="album" || kind=="playlist"));
+        bool import=kind=="personal" || kind=="album" || (provider=="qqweb" && kind=="playlist");
         string channel=import?"search":kind=="site" || kind=="account"?"stream":kind;
         if(channel!="search" && channel!="stream" && channel!="lyrics")return;
         CancellationTokenSource previous;
@@ -228,31 +232,27 @@ internal sealed partial class Shelf
             bool sent=false;
             try{
                 if(channel=="search"){
+                    var previousHits=hits;
+                    var previousPlaying=playingHits;
                     string term=Uri.UnescapeDataString(args[3]).Trim();
                     if(term.Length==0 || term.Length>192)throw new InvalidDataException();
                     var songs=kind=="personal"?await PersonalTracks(provider,term,token):
+                        provider=="kgweb" && kind=="album"?(await MusicCatalog.DiscTracks(provider,term,token)).songs:
                         import?await MusicCatalog.Collection(kind,term,token):await MusicCatalog.Search(provider,term,token);
                     token.ThrowIfCancellationRequested();
                     var groups=songs.GroupBy(t=>t.albumId).ToArray();
                     var albums=groups.Select(g=>{
                         var t=g.First();
                         return new {id=t.albumId,title=String.IsNullOrEmpty(t.album)?t.title:t.album,artist=t.artist,
-                            localArtwork=t.art ?? "",tracks=g.Select(s=>new {s.id,s.artist,s.title,s.duration,s.locked}).ToArray()};
+                            localArtwork=g.Select(s=>s.art).FirstOrDefault(url=>!String.IsNullOrWhiteSpace(url)) ?? "",tracks=g.Select(s=>new {s.id,s.artist,s.title,s.duration,s.locked}).ToArray()};
                     }).ToArray();
                     if(import && songs.Length>0){
-                        imported=songs;hits=playingHits=new MusicCatalog.Track[0];
+                        imported=songs;
+                        // Do not invalidate an artist lookup or playback started after this import.
+                        if(previousHits==hits && previousPlaying==playingHits)hits=playingHits=new MusicCatalog.Track[0];
                     }else if(songs.Length>0)hits=songs;
+                    if(songs.Length>0)IndexProviderArt(import?collectionArt:legacyArt,null,songs);
                     Post(new {type="netLibrary",serial,albums});sent=true;
-                    if(provider!="kgweb")return;
-                    // A failed artwork lookup must never block search or playback.
-                    for(int i=0;i<groups.Length;i+=3){
-                        token.ThrowIfCancellationRequested();
-                        var batch=groups.Skip(i).Take(3).Select(g=>g.First()).Where(t=>t.art==null).ToArray();
-                        var art=await Task.WhenAll(batch.Select(t=>MusicCatalog.Cover(t,token)));
-                        token.ThrowIfCancellationRequested();
-                        var covers=batch.Select((t,n)=>new {id=t.albumId,url=art[n]}).Where(c=>c.url!=null).ToArray();
-                        if(covers.Length>0)Post(new {type="catalogCovers",serial,covers});
-                    }
                 }else{
                     var track=hits.Concat(playingHits).Concat(imported).FirstOrDefault(t=>t.id==args[3]);
                     if(track==null)throw new InvalidDataException();

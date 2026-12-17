@@ -12,9 +12,9 @@
 [Setup]
 AppId=io.github.flapflops3.selfcoverflow.{#Edition}
 AppName=Self Coverflow
-AppVersion=1.0.0-beta.8
-VersionInfoVersion=1.0.0.8
-AppVerName=Self Coverflow 1.0 Beta 8 · {#EditionName}
+AppVersion=1.0.0-beta.9
+VersionInfoVersion=1.0.0.9
+AppVerName=Self Coverflow 1.0 Beta 9 · {#EditionName}
 AppPublisher=Flapflops3
 AppPublisherURL=https://github.com/Flapflops3/Self-Coverflow
 AppSupportURL=https://github.com/Flapflops3/Self-Coverflow/issues
@@ -22,8 +22,9 @@ DefaultDirName={localappdata}\Programs\Self Coverflow\{#Edition}
 DefaultGroupName=Self Coverflow
 PrivilegesRequired=lowest
 ArchitecturesAllowed=x64compatible
-MinVersion=10.0.19045
-OutputDir=..\..\dist
+; The shared Windows media session API starts at Windows 10 1809.
+MinVersion=10.0.17763
+OutputDir=..\..\dist\Self-Coverflow-Beta9\Windows
 OutputBaseFilename=Self-Coverflow-Windows-x64-{#Edition}-Setup
 SetupIconFile=..\..\app\record.ico
 UninstallDisplayIcon={app}\Self Coverflow.exe
@@ -48,6 +49,11 @@ Name: "zh"; MessagesFile: "ChineseSimplified.isl"
 #endif
 
 [Messages]
+#if Edition == "en"
+WindowsVersionNotSupported=Self Coverflow requires Windows 10 version 1809 (build 17763) or later on x64.%n%nPress Windows + R and enter winver to check your build
+#else
+WindowsVersionNotSupported=Self Coverflow 需要 Windows 10 1809（内部版本 17763）或更高版本的 64 位系统%n%n按 Windows + R，输入 winver 可查看当前版本
+#endif
 #if Edition == "en"
 WelcomeLabel1=Self Coverflow
 WelcomeLabel2=Your music, on your desktop.%n%nThis guided setup checks the playback components and installs the English edition for your Windows account.

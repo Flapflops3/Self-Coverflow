@@ -8,15 +8,15 @@ const sourceText=fs.readFileSync(require.resolve('../../locales/en/strings.js'),
   fs.readFileSync(require.resolve('../netease.js'),'utf8');
 
 function shelf(){
-  const messages=[],players=[],stored=new Map(),widgetEvents=new EventTarget();
+  const messages=[],players=[],stored=new Map(),widgetEvents=new EventTarget(),timers=new Set();
   const send=data=>widgetEvents.dispatchEvent(new MessageEvent('message',{data}));
   const context={
     window:{chrome:{webview:{postMessage:value=>messages.push(value)}}},
     source:'netease',all:[],layoutDirty:false,query:new EventTarget(),widgetEvents,MessageEvent,
     document:{documentElement:{lang:'en'}},$:()=>({}),
     showSearch(){},hideSearch(){},draw(){},notice:text=>context.feedback=text,
-    pendingPlay:null,noticeTimer:null,searchSelection:null,endPending(){context.pendingPlay=null;},
-    clearTimeout(){},setTimeout(){},wrap:(n,size)=>(n+size)%size,
+    pendingPlay:null,noticeTimer:null,searchSelection:null,submitted:null,searchView:null,endPending(){context.pendingPlay=null;},
+    clearTimeout(id){timers.delete(id);},setTimeout(fn){timers.add(fn);return fn;},wrap:(n,size)=>(n+size)%size,
     localStorage:{getItem:k=>stored.get(k),setItem:(k,v)=>stored.set(k,v)},
     Audio:class {
       constructor(){players.push(this);this.readyState=4;}
@@ -38,8 +38,93 @@ function shelf(){
   const library=(id='ne-1')=>send({type:'netLibrary',serial:serial(),albums:[
     {id,title:'record',tracks:[{id:'11',title:'first'},{id:'12',title:'second'}]}
   ]});
-  return {context,players,stored,messages,submit,send,library,serial,command:api.command};
+  return {context,players,stored,messages,submit,send,library,serial,timers,command:api.command};
 }
+
+test('an account refresh cannot replace a submitted artist lookup or a visible discography',()=>{
+  for(const prop of ['searchView','submitted']){
+    const s=shelf();
+    s.stored.set('netease.useSite','1');s.send({type:'source'});
+    s.context.query.value='';
+    s.context[prop]={serial:1};
+    s.context.leaveResults=()=>{s.context[prop]=null;};
+    s.send({type:'cloudLists',provider:'netease',signedIn:true,lists:[{id:'42',favorite:true}]});
+    assert.equal(s.messages.at(-1),'site:lists');
+    assert.equal(s.context[prop].serial,1);
+  }
+});
+test('an initial playlist arriving during artist playback keeps the new track and its request',()=>{
+  const s=shelf();
+  s.stored.set('netease.useSite','1');s.send({type:'source'});
+  s.send({type:'cloudLists',provider:'netease',signedIn:true,lists:[{id:'42',favorite:true}]});
+  const serial=s.serial();
+  s.context.searchView={serial:1,albums:[{id:'ne-1',tracks:[{id:'11'}]}]};
+  s.context.pendingPlay={id:'ne-1'};
+  s.command('open:1:ne-1');
+  const stream=s.serial();
+  s.send({type:'netLibrary',serial,albums:[{id:'ne-2',tracks:[{id:'22'}]}]});
+  assert.equal(s.context.all[0].id,'ne-2');
+  assert.equal(s.context.pendingPlay?.id,'ne-1');
+  assert.equal(s.context.media.trackId,'11');
+  assert.ok(!s.messages.includes('site:stop'));
+  s.send({type:'siteStream',provider:'netease',serial:stream,url:'mock'});
+  assert.equal(s.context.media.playing,true);
+});
+test('changed account clears the previous private collection and ignores its late reply',()=>{
+  for(const loaded of [false,true]){
+    const s=shelf();
+    s.stored.set('netease.useSite','1');s.send({type:'source'});
+    const post=id=>s.send({type:'cloudLists',provider:'netease',accountChanged:true,signedIn:true,lists:[{id,favorite:true}]});
+    post('42');const old=s.serial();
+    if(loaded)s.library('ne-1');
+    post('65');
+    assert.match(s.messages.at(-1),/^netease:personal:\d+:65$/);
+    s.send({type:'netLibrary',serial:old,albums:[{id:'private'}]});
+    assert.equal(s.context.all.length,0);
+    s.library('ne-2');
+    assert.equal(s.context.all[0].id,'ne-2');
+  }
+});
+test('a signed-in stream stays pending until audio starts and a silent host cannot leave it spinning',()=>{
+  const s=shelf();
+  s.context.window.catalogPlayer.account();
+  s.submit('123');s.library();
+  s.context.pendingPlay={id:'ne-1'};
+  s.command('open:1:ne-1');
+  assert.ok(s.context.pendingPlay);
+  assert.equal(s.timers.size,1);
+  const serial=s.serial();
+  for(const fn of [...s.timers])fn();
+  assert.equal(s.context.pendingPlay,null);
+  assert.equal(s.context.media.available,false);
+  s.send({type:'siteStream',provider:'netease',serial,url:'late'});
+  assert.equal(s.players.length,0);
+});
+test('the web player prompt or a closed window settles playback without a second launch',()=>{
+  for(const type of ['siteReady','siteClosed']){
+    const s=shelf();
+    s.context.window.catalogPlayer.account();
+    s.submit('123');s.library();
+    s.context.pendingPlay={id:'ne-1'};s.command('open:1:ne-1');
+    const serial=s.serial();
+    s.send({type,provider:'netease',serial});
+    assert.equal(s.context.pendingPlay,null);
+    assert.equal(s.timers.size,0);
+    assert.equal(s.players.length,0);
+    assert.equal(s.messages.filter(m=>m.includes(':site:')).length,1);
+  }
+});
+test('a delayed rejection from an interrupted play does not discard a deliberate pause',async()=>{
+  const s=shelf();
+  s.submit('123');s.library();s.command('open:1:ne-1');
+  s.send({type:'netStream',serial:s.serial(),url:'mock'});
+  const player=s.players[0];
+  s.command('toggle');
+  player.play=()=>{player.paused=false;return Promise.reject(Object.assign(new Error(),{name:'AbortError'}));};
+  s.command('resume:2');s.command('toggle');await Promise.resolve();await Promise.resolve();
+  assert.equal(s.context.media.paused,true);
+  assert.equal(player.src,'mock');
+});
 
 test('desktop players bypass the account chooser and never open a website',()=>{
   const s=shelf(),api=s.context.window.catalogPlayer;

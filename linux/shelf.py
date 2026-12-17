@@ -6,12 +6,17 @@ import sys
 from pathlib import Path
 from collections import Counter
 
+# The Mini rail needs desktop coordinates both for docking and side drags.
+# Prefer XWayland when available, but respect an explicit backend selection.
+if os.environ.get('DISPLAY') and os.environ.get('WAYLAND_DISPLAY'):
+    os.environ.setdefault('GDK_BACKEND', 'x11,wayland')
+
 import gi
 import cairo
 gi.require_version('Gtk', '3.0')
 gi.require_version('Gdk', '3.0')
 gi.require_version('WebKit2', '4.1')
-from gi.repository import Gdk, GLib, Gtk, WebKit2
+from gi.repository import Gdk, GLib, Gtk, Pango, WebKit2
 
 from mpris import Players, describe
 
@@ -40,6 +45,7 @@ class Shelf:
         self.bottom_dock = None
         self.mini_mode = False
         self.mini_slide = None
+        self.lyrics_panel = self.lyrics_label = None
         self.restored_input_size = None
         self.window.connect('configure-event', self.configure)
         self.window.set_default_size(472, 306)
@@ -133,6 +139,7 @@ class Shelf:
                              if proxy.get_cached_property('PlaybackStatus').unpack() == 'Playing'),
                             next(iter(labels), ''))
         if selected != self.source:
+            self.close_lyrics()
             self.source = selected
             self.last = None
             self.emit('source', source=selected)
@@ -140,6 +147,69 @@ class Shelf:
         if self.last != state:
             self.last = state
             self.emit('media', state=state)
+            self.set_lyrics(state.get('lyrics'))
+
+    def close_lyrics(self):
+        if self.lyrics_panel:
+            self.lyrics_panel.destroy()
+
+    def set_lyrics(self, value):
+        if not self.lyrics_label:
+            return
+        text = value.strip() if isinstance(value, str) else ''
+        if not text:
+            text = 'No lyrics available for this track' if self.language == 'en' else '当前歌曲暂无可用歌词'
+        if text != self.lyrics_label.get_text():
+            self.lyrics_label.set_text(text)
+            self.lyrics_panel.get_child().get_vadjustment().set_value(0)
+
+    def show_lyrics(self):
+        if self.mini_mode:
+            return
+        if self.lyrics_panel:
+            self.lyrics_panel.present()
+            return
+        panel = self.lyrics_panel = Gtk.Window(title='Lyrics' if self.language == 'en' else '歌词')
+        panel.set_transient_for(self.window)
+        panel.set_destroy_with_parent(True)
+        panel.set_keep_above(bool(self.prefs.get('pin')))
+        panel.set_skip_taskbar_hint(True)
+        panel.set_focus_on_map(False)
+        panel.set_default_size(340, 225)
+        def closed(_):
+            self.lyrics_panel = self.lyrics_label = None
+        panel.connect('destroy', closed)
+        panel.connect('key-press-event', lambda _, event: self.close_lyrics() if event.keyval == Gdk.KEY_Escape else False)
+        scroll = Gtk.ScrolledWindow()
+        scroll.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
+        label = self.lyrics_label = Gtk.Label(xalign=0, yalign=0)
+        label.set_line_wrap(True)
+        label.set_line_wrap_mode(Pango.WrapMode.WORD_CHAR)
+        label.set_max_width_chars(1)
+        style = Gtk.CssProvider()
+        style.load_from_data(b'label { padding: 14px 20px; background: white; color: #171719; font-size: 16px; font-weight: 600; }')
+        label.get_style_context().add_provider(style, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
+        scroll.add(label)
+        panel.add(scroll)
+        self.set_lyrics((self.last or {}).get('lyrics'))
+        if self.files:
+            self.files.read_lyrics(self.set_lyrics)
+        self.place_lyrics()
+        panel.show_all()
+
+    def place_lyrics(self):
+        panel = self.lyrics_panel
+        if not panel:
+            return
+        area = self.window.get_display().get_monitor_at_window(self.window.get_window()).get_workarea()
+        x, y = self.window.get_position()
+        width, height = self.window.get_size()
+        w, h = panel.get_size()
+        left = max(area.x, min(x + (width-w)//2, area.x + area.width-w))
+        top = y + height + 4
+        if top + h > area.y + area.height:
+            top = max(area.y, y-h-4)
+        panel.move(left, top)
 
     def size(self, mode):
         area = self.window.get_display().get_monitor_at_window(self.window.get_window()).get_workarea()
@@ -151,6 +221,7 @@ class Shelf:
     def configure(self, *_):
         if not self.ready or not self.window.get_window():
             return False
+        self.place_lyrics()
         if self.restored_input_size is not None and self.restored_input_size != tuple(self.window.get_size()):
             self.restore_input()
         area = self.window.get_display().get_monitor_at_window(self.window.get_window()).get_workarea()
@@ -192,9 +263,15 @@ class Shelf:
 
     def message(self, raw):
         cmd, _, arg = raw.partition(':')
+        if cmd == 'lyrics':
+            self.show_lyrics()
+            return
         if self.files:
             if cmd in ('pickFolder', 'pickFiles', 'filePlay', 'filePause', 'fileResume'):
                 self.files.command(cmd, arg)
+                if cmd == 'filePlay' and self.lyrics_panel:
+                    self.set_lyrics('')
+                    self.files.read_lyrics(self.set_lyrics)
                 return
             if cmd not in ('shape','miniMode','miniDrag','pin','size','close','dragStart','browse'):
                 return
@@ -203,6 +280,8 @@ class Shelf:
         elif cmd == 'miniMode':
             self.mini_mode = arg == 'on'
             self.mini_slide = None
+            if self.mini_mode:
+                self.close_lyrics()
         elif cmd == 'miniDrag' and self.mini_mode:
             if arg == 'start':
                 area = self.window.get_display().get_monitor_at_window(self.window.get_window()).get_workarea()
@@ -221,6 +300,8 @@ class Shelf:
             pinned = not self.prefs.get('pin', False)
             self.save('pin', pinned)
             self.window.set_keep_above(pinned)
+            if self.lyrics_panel:
+                self.lyrics_panel.set_keep_above(pinned)
             self.emit('pin', pinned=pinned)
         elif cmd == 'size':
             self.size(arg.split(':')[0])
