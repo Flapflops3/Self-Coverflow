@@ -2,11 +2,11 @@
 
 **Self Coverflow** puts your albums on a desktop shelf. Scroll until you recognize a cover, double-click to play, then pull up the lyrics. On Windows 11, the whole shelf can tuck into a single taskbar icon
 
-**[Get Beta 9](#download-beta-9)**　·　[Watch the 52-second demo](https://youtu.be/A26_zEa_ttM)　·　[Release notes](https://github.com/Flapflops3/Self-Coverflow/releases/tag/v1.0.0-beta.9)　·　[All versions](https://github.com/Flapflops3/Self-Coverflow/releases)
+**[Beta 8 · Stable](https://github.com/Flapflops3/Self-Coverflow/releases/tag/v1.0.0-beta.8)**　·　[Beta 9 · Preview](https://github.com/Flapflops3/Self-Coverflow/releases/tag/v1.0.0-beta.9)　·　[Watch the 52-second demo](https://youtu.be/A26_zEa_ttM)　·　[Release notes](https://github.com/Flapflops3/Self-Coverflow/releases/tag/v1.0.0-beta.9)　·　[All versions](https://github.com/Flapflops3/Self-Coverflow/releases)
 
 [![Album shelf in the English edition](docs/images/shelf-en.png)](https://youtu.be/A26_zEa_ttM)
 
-## Browse one artist at a time
+## Beta 9 preview · Browse one artist at a time
 
 In Windows Player Edition, type an artist’s name and click the matching suggestion to browse their records. For a song or album, press Enter to check your library first. Supported services search the wider catalog if nothing matches. Press Esc to return to your spot
 
@@ -14,7 +14,9 @@ In Windows Player Edition, type an artist’s name and click the matching sugges
 
 In Apple Music search results, a green dot marks an album in your library. Hold the right mouse button on a cover for 1.5 seconds to add it or request removal. Check the album before confirming removal as it can affect playlists and synced devices
 
-## Download Beta 9
+## Download Beta 9 preview
+
+For everyday use, choose [Beta 8 stable](https://github.com/Flapflops3/Self-Coverflow/releases/tag/v1.0.0-beta.8). On Windows 10, use its dedicated Windows10 package. The table below is for testing Beta 9
 
 Pick your operating system and interface language, then extract the ZIP. Each download includes the player installer, an interactive guide and two printable PDFs
 
@@ -59,6 +61,17 @@ Open your music app and start a track. Use the player menu beside the pin to sel
 | Dock Classic at the bottom and pull the top handle down | Fold into Mini. With Mini focused, press ↑ to reopen the shelf |
 
 On **Windows 11**, press **−** to move into Bottom. Hover over the taskbar cover and move onto the white card. Click to play or pause, drag up for lyrics, or right-click the card to restore the shelf. You can also click the taskbar icon and use the expand button on the panel. Right-clicking the native icon opens the Windows menu
+
+<details>
+<summary>Preview gallery · Half, Full, Mini and taskbar lyrics</summary>
+
+![Classic, Half & Full](docs/images/beta9-shelf.png)
+
+![Mini](docs/images/beta9-mini.png)
+
+![Bottom](docs/images/beta9-bottom.png)
+
+</details>
 
 ## Windows online sources
 

@@ -1,6 +1,6 @@
 # Self Coverflow 唱片架
 
-[English](README.md) · [Beta 9 更新说明](https://github.com/Flapflops3/Self-Coverflow/releases/tag/v1.0.0-beta.9) · [历史版本](https://github.com/Flapflops3/Self-Coverflow/releases)
+[English](README.md) · **[Beta 8 稳定版](https://github.com/Flapflops3/Self-Coverflow/releases/tag/v1.0.0-beta.8)** · [Beta 9 测试版](https://github.com/Flapflops3/Self-Coverflow/releases/tag/v1.0.0-beta.9) · [历史版本](https://github.com/Flapflops3/Self-Coverflow/releases)
 
 把专辑封面排在桌面上，左右滑动选唱片，双击播放。想看歌词时，把封面往上一拉
 
@@ -8,7 +8,7 @@
 
 [观看演示 · 从专辑搜索到上拉歌词](https://youtu.be/A26_zEa_ttM) · [查看交互说明书工具 Paperfold](https://github.com/Flapflops3/Paperfold)
 
-## 从歌手找到那张唱片
+## Beta 9 测试版 · 从歌手找到那张唱片
 
 在 Windows 联动版输入歌手名，点歌手建议就能翻看专辑。搜歌名或专辑名时按回车，优先查当前资料库，未命中时再查支持的在线曲库。按 Esc 回到刚才的位置
 
@@ -16,7 +16,9 @@
 
 Apple Music 搜索结果里的绿点表示专辑已在资料库中。按住封面右键 1.5 秒可添加，移除时还需核对专辑并确认。移除会更改账号资料库，可能影响歌单和其他设备
 
-## 下载 Beta 9
+## 下载 Beta 9 测试版
+
+日常使用推荐 [Beta 8 稳定版](https://github.com/Flapflops3/Self-Coverflow/releases/tag/v1.0.0-beta.8)，Windows 10 用户请选名称带 Windows10 的专用包。下表为体验新功能的测试版
 
 按系统和界面语言选一个 ZIP，完整解压后再安装。每个包都带播放器安装程序、交互说明书和两份 PDF
 
@@ -61,6 +63,17 @@ Mac 用户打开「播放器联动版」里的 PKG，首次使用时按系统提
 | 收成 Mini | 将 Classic 贴到屏幕底部，下拉顶部把手。选中 Mini 后按 ↑ 展开 |
 
 **在 Windows 11 任务栏听歌**　点「−」收进 Bottom，把鼠标停在任务栏封面上，再移入白色卡片。单击卡片播放或暂停，上拉看歌词，右键恢复原尺寸。也可以单击任务栏图标，再点面板右上角的展开键。直接右键原生图标会打开 Windows 菜单
+
+<details>
+<summary>查看测试版界面 · 半屏、全宽、Mini 和任务栏歌词</summary>
+
+![Classic, Half & Full](docs/images/beta9-shelf.png)
+
+![Mini](docs/images/beta9-mini.png)
+
+![Bottom](docs/images/beta9-bottom.png)
+
+</details>
 
 ## Windows 直连音源
 
