@@ -1,6 +1,8 @@
+<p align="center"><strong>简体中文</strong>　·　<a href="README.ja.md">日本語</a>　·　<a href="README.md">English</a></p>
+
 # Self Coverflow 唱片架
 
-[English](README.md) · **[Beta 8 稳定版](https://github.com/Flapflops3/Self-Coverflow/releases/tag/v1.0.0-beta.8)** · [Beta 9 测试版](https://github.com/Flapflops3/Self-Coverflow/releases/tag/v1.0.0-beta.9) · [历史版本](https://github.com/Flapflops3/Self-Coverflow/releases)
+**[Beta 8 稳定版](https://github.com/Flapflops3/Self-Coverflow/releases/tag/v1.0.0-beta.8)** · [Beta 9 测试版](https://github.com/Flapflops3/Self-Coverflow/releases/tag/v1.0.0-beta.9) · [历史版本](https://github.com/Flapflops3/Self-Coverflow/releases)
 
 把专辑封面排在桌面上，左右滑动选唱片，双击播放。想看歌词时，把封面往上一拉
 
