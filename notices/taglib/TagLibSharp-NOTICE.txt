@@ -1,0 +1,4 @@
+TagLibSharp 2.3.0 (unmodified binary), distributed under LGPL-2.1-only.
+Source: https://github.com/mono/taglib-sharp/tree/TaglibSharp-2.3.0.0
+Package: https://www.nuget.org/packages/TagLibSharp/2.3.0
+The DLL can be replaced with a compatible build.
