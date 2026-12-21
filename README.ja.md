@@ -1,12 +1,14 @@
 <p align="center"><a href="README.zh-CN.md">简体中文</a>　·　<strong>日本語</strong>　·　<a href="README.md">English</a></p>
 
-![Self Coverflow · ヘッドホンをつけたレコード](.github/cover.png)
+[![Self Coverflow · ヘッドホンをつけたレコード](.github/live-cover.svg)](https://flapflops3.github.io/Self-Coverflow/?lang=ja)
 
 **Self Coverflow** は、デスクトップにアルバムのジャケットを並べて楽しむ音楽プレーヤーです。左右にスクロールして聴きたい一枚を見つけたら、ダブルクリックで再生。ジャケットを上に引くと歌詞が開きます。Windows 11 では、ジャケットの一覧をタスクバーのアイコン一つにまとめられます
 
-**[Beta 9 プレビュー版をダウンロード](https://github.com/Flapflops3/Self-Coverflow/releases/tag/v1.0.0-beta.9-p1)**　·　[52 秒のデモを見る](https://youtu.be/A26_zEa_ttM)
+**[ブラウザで試す](https://flapflops3.github.io/Self-Coverflow/?lang=ja)**　·　**[Beta 9 プレビュー版をダウンロード](https://github.com/Flapflops3/Self-Coverflow/releases/tag/v1.0.0-beta.9-p1)**　·　[52 秒のデモを見る](https://youtu.be/A26_zEa_ttM)
 
-[![英語版の画面に並ぶアルバムジャケット](docs/images/shelf-en.png)](https://youtu.be/A26_zEa_ttM)
+[![ブラウザで試す](docs/images/try-shelf.gif)](https://flapflops3.github.io/Self-Coverflow/?lang=ja)
+
+9 枚のジャケットをドラッグして選び、ダブルクリックで試聴できます。上に引くと、オリジナルの器楽曲に合わせてサンプルの歌詞が動きます
 
 ## Beta 9 プレビュー版をダウンロード
 
@@ -67,13 +69,23 @@ macOS では Player Edition の PKG を開き、確認画面が表示された�
 **Windows 11 のタスクバーから操作する**　「−」を押して Bottom に切り替え、タスクバーのジャケットにポインターを合わせてから、白いカードに移します。カードをクリックすると再生と一時停止が切り替わります。上にドラッグすると歌詞が開き、右クリックすると元のサイズに戻ります。タスクバーのアイコンをクリックし、パネル右上の展開ボタンから元の表示に戻すこともできます。アイコン自体を右クリックすると Windows のメニューが開きます
 
 <details>
-<summary>Half、Full、Mini とタスクバーの歌詞表示を見る</summary>
+<summary>Classic・Half・Full</summary>
 
-![Classic、Half、Full の比較](docs/images/beta9-shelf.png)
+[![Classic、Half、Full の比較](docs/images/beta9-shelf.png)](https://flapflops3.github.io/Self-Coverflow/?lang=ja&mode=half)
 
-![Mini の画面](docs/images/beta9-mini.png)
+</details>
 
-![Bottom の画面](docs/images/beta9-bottom.png)
+<details>
+<summary>Mini プレーヤー</summary>
+
+[![Mini の画面](docs/images/beta9-mini.png)](https://flapflops3.github.io/Self-Coverflow/?lang=ja&mode=mini)
+
+</details>
+
+<details>
+<summary>Bottom とタスクバーの歌詞</summary>
+
+[![Bottom の画面](docs/images/beta9-bottom.png)](https://flapflops3.github.io/Self-Coverflow/?lang=ja&mode=bottom)
 
 </details>
 

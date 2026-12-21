@@ -2,11 +2,13 @@
 
 # Self Coverflow 唱片架
 
-**[下载 Beta 9 测试版](https://github.com/Flapflops3/Self-Coverflow/releases/tag/v1.0.0-beta.9-p1)**
+**[在线试玩](https://flapflops3.github.io/Self-Coverflow/?lang=zh)**　·　**[下载 Beta 9 测试版](https://github.com/Flapflops3/Self-Coverflow/releases/tag/v1.0.0-beta.9-p1)**
 
 把专辑封面排在桌面上，左右滑动选唱片，双击播放。想看歌词时，把封面往上一拉
 
-[![白色桌面唱片架，当前专辑位于中央](docs/images/shelf-zh.png)](https://youtu.be/A26_zEa_ttM)
+[![在线试玩](docs/images/try-shelf.gif)](https://flapflops3.github.io/Self-Coverflow/?lang=zh)
+
+左右拖动翻看九张唱片，双击试听，上拉封面查看同步示例歌词。在线体验使用原创器乐片段，无需登录
 
 [观看演示 · 从专辑搜索到上拉歌词](https://youtu.be/A26_zEa_ttM) · [查看交互说明书工具 Paperfold](https://github.com/Flapflops3/Paperfold)
 
@@ -69,13 +71,23 @@ Mac 用户打开「播放器联动版」里的 PKG，首次使用时按系统提
 **在 Windows 11 任务栏听歌**　点「−」收进 Bottom，把鼠标停在任务栏封面上，再移入白色卡片。单击卡片播放或暂停，上拉看歌词，右键恢复原尺寸。也可以单击任务栏图标，再点面板右上角的展开键。直接右键原生图标会打开 Windows 菜单
 
 <details>
-<summary>查看测试版界面 · 半屏、全宽、Mini 和任务栏歌词</summary>
+<summary>Classic、Half 与 Full</summary>
 
-![Classic, Half & Full](docs/images/beta9-shelf.png)
+[![Classic, Half & Full](docs/images/beta9-shelf.png)](https://flapflops3.github.io/Self-Coverflow/?lang=zh&mode=half)
 
-![Mini](docs/images/beta9-mini.png)
+</details>
 
-![Bottom](docs/images/beta9-bottom.png)
+<details>
+<summary>Mini 迷你播放器</summary>
+
+[![Mini](docs/images/beta9-mini.png)](https://flapflops3.github.io/Self-Coverflow/?lang=zh&mode=mini)
+
+</details>
+
+<details>
+<summary>Bottom 与任务栏歌词</summary>
+
+[![Bottom](docs/images/beta9-bottom.png)](https://flapflops3.github.io/Self-Coverflow/?lang=zh&mode=bottom)
 
 </details>
 
