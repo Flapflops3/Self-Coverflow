@@ -4,11 +4,11 @@
 
 [![Self Coverflow · A vinyl record wearing headphones](.github/live-cover.svg)](https://flapflops3.github.io/Self-Coverflow/?lang=en)
 
-**Self Coverflow** puts your albums on a desktop shelf. Scroll until you recognize a cover, double-click to play, then pull up the lyrics. On Windows 11, the whole shelf can tuck into a single taskbar icon
-
-[Watch the 52-second demo](https://youtu.be/A26_zEa_ttM)
+<p align="center">Browse album covers on your desktop, double-click to play and pull up the lyrics</p>
 
 <p align="center"><a href="https://flapflops3.github.io/Self-Coverflow/?lang=en"><img src="docs/images/try-shelf.gif" width="100%" alt="Try the player"></a></p>
+
+<p align="center"><a href="https://youtu.be/A26_zEa_ttM">Watch the 52-second demo</a></p>
 
 Drag through nine records, double-click to play a sample and pull a cover up to try synced lyrics. The browser demo uses original instrumentals and sample lyrics
 

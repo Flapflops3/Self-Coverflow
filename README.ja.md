@@ -4,11 +4,11 @@
 
 [![Self Coverflow · ヘッドホンをつけたレコード](.github/live-cover.svg)](https://flapflops3.github.io/Self-Coverflow/?lang=ja)
 
-**Self Coverflow** は、デスクトップにアルバムのジャケットを並べて楽しむ音楽プレーヤーです。左右にスクロールして聴きたい一枚を見つけたら、ダブルクリックで再生。ジャケットを上に引くと歌詞が開きます。Windows 11 では、ジャケットの一覧をタスクバーのアイコン一つにまとめられます
-
-[52 秒のデモを見る](https://youtu.be/A26_zEa_ttM)
+<p align="center">デスクトップでジャケットをめくり、ダブルクリックで再生。上に引くと歌詞が開きます</p>
 
 <p align="center"><a href="https://flapflops3.github.io/Self-Coverflow/?lang=ja"><img src="docs/images/try-shelf.gif" width="100%" alt="ブラウザで試す"></a></p>
+
+<p align="center"><a href="https://youtu.be/A26_zEa_ttM">52 秒のデモを見る</a></p>
 
 9 枚のジャケットをドラッグして選び、ダブルクリックで試聴できます。上に引くと、オリジナルの器楽曲に合わせてサンプルの歌詞が動きます
 

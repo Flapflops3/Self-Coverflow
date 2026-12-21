@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="428" height="84" viewBox="-8 0 428 84" role="img" aria-label="Download Beta 9">
+<svg xmlns="http://www.w3.org/2000/svg" width="428" height="74" viewBox="-8 0 428 74" role="img" aria-label="Download Beta 9">
 <title>Download Beta 9</title>
-<rect x="1" y="1" width="418" height="82" rx="18" fill="#f3f4f7" stroke="#d9dce2" stroke-width="2"/>
-<g fill="#15161d" transform="translate(48 23) scale(.86)"><g fill="none" stroke="#1a1b21" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"><path d="M22 3v24m-10-9 10 10 10-10M5 29v7q0 4 4 4h26q4 0 4-4v-7"/></g></g>
-<text x="237" y="53" textLength="265" lengthAdjust="spacingAndGlyphs" font-family="system-ui, -apple-system, Segoe UI, Hiragino Sans, Microsoft YaHei, sans-serif" font-size="32" font-weight="700" letter-spacing="-.6" text-anchor="middle" fill="#15161d">Download Beta 9</text>
+<rect x="1" y="1" width="418" height="72" rx="14" fill="#f3f4f7" stroke="#d9dce2" stroke-width="2"/>
+<g fill="#15161d" transform="translate(67 20.5) scale(.75)"><g fill="none" stroke="#1a1b21" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"><path d="M22 3v24m-10-9 10 10 10-10M5 29v7q0 4 4 4h26q4 0 4-4v-7"/></g></g>
+<text x="233" y="47" textLength="238" lengthAdjust="spacingAndGlyphs" font-family="system-ui, -apple-system, Segoe UI, Hiragino Sans, Microsoft YaHei, sans-serif" font-size="29" font-weight="600" letter-spacing="-.6" text-anchor="middle" fill="#15161d">Download Beta 9</text>
 </svg>

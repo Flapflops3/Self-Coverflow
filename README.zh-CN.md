@@ -4,11 +4,11 @@
 
 [![Self Coverflow 唱片架](.github/live-cover.svg)](https://flapflops3.github.io/Self-Coverflow/?lang=zh)
 
-**Self Coverflow 唱片架** 把专辑封面排在桌面上，左右滑动选唱片，双击播放。想看歌词时，把封面往上一拉
-
-[观看演示 · 从专辑搜索到上拉歌词](https://youtu.be/A26_zEa_ttM) · [查看交互说明书工具 Paperfold](https://github.com/Flapflops3/Paperfold)
+<p align="center">在桌面翻唱片，双击播放，上拉看歌词</p>
 
 <p align="center"><a href="https://flapflops3.github.io/Self-Coverflow/?lang=zh"><img src="docs/images/try-shelf.gif" width="100%" alt="在线试玩"></a></p>
+
+<p align="center"><a href="https://youtu.be/A26_zEa_ttM">观看演示</a> · <a href="https://github.com/Flapflops3/Paperfold">Paperfold</a></p>
 
 左右拖动翻看九张唱片，双击试听，上拉封面查看同步示例歌词。在线体验使用原创器乐片段，无需登录
 
