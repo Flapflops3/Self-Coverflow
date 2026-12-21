@@ -217,7 +217,10 @@ function gestures(el,isDock=false){
    if(isDock){if(!d.moved)toggle();return}
    if(d.moved){
      let v=e.timeStamp-d.at>100?0:d.v*Math.exp(-(e.timeStamp-d.at)/55)
-     glide(Math.round(pos+clamp(v*148,-3,3)),v);follow();return
+     const dx=e.clientX-d.x
+     let target=Math.round(pos+clamp(v*148,-3,3))
+     if(Math.abs(dx)>56&&target===Math.round(d.p))target-=Math.sign(dx)
+     glide(target,v);follow();return
    }
    if(tapId===d.id&&e.timeStamp-tapAt<420){tapId=-1;play(d.id)}
    else{tapId=d.id;tapAt=e.timeStamp;focusRecord(d.id);follow()}
@@ -249,4 +252,5 @@ document.addEventListener('keydown',e=>{
  if(e.code==='Space'){e.preventDefault();toggle()}
 })
 new ResizeObserver(draw).observe(stage)
-applyFilter('all');caption();setMode('classic')
+const initialMode=new URLSearchParams(location.search).get('mode')
+applyFilter('all');caption();setMode(modes.includes(initialMode)?initialMode:'classic')
