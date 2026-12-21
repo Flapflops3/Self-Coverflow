@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Try Self Coverflow in your browser. Browse nine records, play an instrumental loop, pull up the lyrics and try the Windows taskbar layout.">
+<title>Self Coverflow · Listening room</title>
+<link rel="stylesheet" href="style.css"><script defer src="player.js"></script>
+</head>
+<body data-mode="classic">
+<header><a class="brand" href="https://github.com/Flapflops3/Self-Coverflow"><span class="face"></span>Self Coverflow</a>
+<a class="get" data-t="download" href="https://github.com/Flapflops3/Self-Coverflow/releases/tag/v1.0.0-beta.9-p1">Download</a></header>
+<main>
+<nav aria-label="Layout" id="layouts"></nav>
+<div id="area">
+<section id="shelf">
+<div class="toolbar">
+<button id="filter" aria-expanded="false"><span></span><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
+<button id="search" class="round" data-tip="search"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7.3"/><path d="m16 16 5 5"/></svg></button>
+<form hidden id="find"><input type="search" id="query" autocomplete="off"><button type="button" class="round" id="cancel" data-tip="close">×</button></form>
+<span id="count"></span>
+<button class="round" id="words" data-tip="lyrics"><svg viewBox="0 0 24 24"><path d="M6 18H5q-3 0-3-3V6q0-3 3-3h14q3 0 3 3v9q0 3-3 3h-6l-5 4v-4Z"/><path d="M7 12l2-3m5 3 2-3" stroke-width="3.3"/></svg></button>
+<button class="round" id="minus" data-tip="minimize"><svg viewBox="0 0 24 24"><path d="M5 12h14" stroke-width="2.6"/></svg></button>
+<button class="round" id="more" aria-expanded="false" data-tip="more"><svg viewBox="0 0 24 24" style="stroke-width:4"><path d="M4 12h.1M12 12h.1M20 12h.1"/></svg></button>
+</div>
+<div id="menu" class="popup" hidden></div>
+<div id="results" class="popup" hidden></div>
+<div id="stage" tabindex="0"></div>
+<div id="caption" aria-live="polite"><h1></h1><div></div></div>
+<div id="transport">
+<button id="prev" data-tip="prev"><svg viewBox="0 0 24 24"><path d="m15 4-8 8 8 8"/></svg></button>
+<button id="play"></button>
+<button id="next" data-tip="next"><svg viewBox="0 0 24 24"><path d="m9 4 8 8-8 8"/></svg></button>
+</div>
+<button id="status"></button>
+</section>
+<div id="dock"><div id="bar"><div class="win"></div><div class="folder"></div>
+<button id="tile"><img draggable="false" alt=""><span class="meter"></span></button><div class="mail"></div><div class="clock"></div>
+</div>
+<div id="hover"><button id="dockplay"><img draggable="false" alt=""><b></b><span class="meter"></span></button><button id="restore" data-tip="restore"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v5"/></svg></button></div></div>
+<aside hidden id="pane" aria-label="Lyrics">
+<div class="top"><img alt=""><div><b></b><small></small></div><button class="round" id="hide" data-tip="close">×</button></div>
+<div id="lines"></div><div class="transport"><button id="back"></button><button id="toggle"></button><button id="forward"></button></div>
+</aside>
+</div>
+<div id="hint" role="status"></div>
+</main>
+<footer><span data-t="info"></span><a href="https://github.com/Flapflops3/Self-Coverflow" aria-label="GitHub repository">GitHub</a></footer>
+<audio id="music" preload="metadata" loop></audio>
+</body></html>
