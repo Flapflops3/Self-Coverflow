@@ -1,10 +1,6 @@
 <p align="center"><a href="README.zh-CN.md">简体中文</a>　·　<a href="README.ja.md">日本語</a>　·　<strong>English</strong></p>
 
-<p align="center">
-  <a href="https://flapflops3.github.io/Self-Coverflow/?lang=en"><img src=".github/try-en.svg" width="47%" alt="Try the live player"></a>
-  &#160;
-  <a href="https://github.com/Flapflops3/Self-Coverflow/releases/tag/v1.0.0-beta.9-p1"><img src=".github/get-en.svg" width="47%" alt="Download Beta 9"></a>
-</p>
+<p align="center"><a href="https://flapflops3.github.io/Self-Coverflow/?lang=en"><img src=".github/try-en.svg" width="50%" alt="Try the live player"></a><a href="https://github.com/Flapflops3/Self-Coverflow/releases/tag/v1.0.0-beta.9-p1"><img src=".github/get-en.svg" width="50%" alt="Download Beta 9"></a></p>
 
 [![Self Coverflow · A vinyl record wearing headphones](.github/live-cover.svg)](https://flapflops3.github.io/Self-Coverflow/?lang=en)
 
@@ -12,7 +8,7 @@
 
 [Watch the 52-second demo](https://youtu.be/A26_zEa_ttM)
 
-[![Try the player](docs/images/try-shelf.gif)](https://flapflops3.github.io/Self-Coverflow/?lang=en)
+<p align="center"><a href="https://flapflops3.github.io/Self-Coverflow/?lang=en"><img src="docs/images/try-shelf.gif" width="100%" alt="Try the player"></a></p>
 
 Drag through nine records, double-click to play a sample and pull a cover up to try synced lyrics. The browser demo uses original instrumentals and sample lyrics
 
@@ -61,7 +57,7 @@ On macOS, open the Player Edition package and grant access to Music if prompted.
 
 Open your music app and start a track. Use the player menu beside the pin to select the source. Apple Music uses the account already signed in on your computer. On Linux, play a track in an MPRIS app such as VLC to start a shelf of recently played albums
 
-![A search for Solar Hours rolls the album into view](docs/images/search.gif)
+<p align="center"><img src="docs/images/search.gif" width="100%" alt="A search for Solar Hours rolls the album into view"></p>
 
 | On the shelf | What happens |
 | --- | --- |
@@ -91,7 +87,7 @@ On **Windows 11**, press **−** to move into Bottom. Hover over the taskbar cov
 <details>
 <summary>Bottom and taskbar lyrics</summary>
 
-[![Bottom](docs/images/beta9-bottom.png)](https://flapflops3.github.io/Self-Coverflow/?lang=en&mode=bottom)
+<p align="center"><a href="https://flapflops3.github.io/Self-Coverflow/?lang=en&amp;mode=bottom"><img src="docs/images/beta9-bottom.png" alt="Bottom"></a></p>
 
 </details>
 

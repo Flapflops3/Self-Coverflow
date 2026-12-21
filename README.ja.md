@@ -1,10 +1,6 @@
 <p align="center"><a href="README.zh-CN.md">简体中文</a>　·　<strong>日本語</strong>　·　<a href="README.md">English</a></p>
 
-<p align="center">
-  <a href="https://flapflops3.github.io/Self-Coverflow/?lang=ja"><img src=".github/try-ja.svg" width="47%" alt="ブラウザで試聴"></a>
-  &#160;
-  <a href="https://github.com/Flapflops3/Self-Coverflow/releases/tag/v1.0.0-beta.9-p1"><img src=".github/get-ja.svg" width="47%" alt="Beta 9 を入手"></a>
-</p>
+<p align="center"><a href="https://flapflops3.github.io/Self-Coverflow/?lang=ja"><img src=".github/try-ja.svg" width="50%" alt="ブラウザで試聴"></a><a href="https://github.com/Flapflops3/Self-Coverflow/releases/tag/v1.0.0-beta.9-p1"><img src=".github/get-ja.svg" width="50%" alt="Beta 9 を入手"></a></p>
 
 [![Self Coverflow · ヘッドホンをつけたレコード](.github/live-cover.svg)](https://flapflops3.github.io/Self-Coverflow/?lang=ja)
 
@@ -12,7 +8,7 @@
 
 [52 秒のデモを見る](https://youtu.be/A26_zEa_ttM)
 
-[![ブラウザで試す](docs/images/try-shelf.gif)](https://flapflops3.github.io/Self-Coverflow/?lang=ja)
+<p align="center"><a href="https://flapflops3.github.io/Self-Coverflow/?lang=ja"><img src="docs/images/try-shelf.gif" width="100%" alt="ブラウザで試す"></a></p>
 
 9 枚のジャケットをドラッグして選び、ダブルクリックで試聴できます。上に引くと、オリジナルの器楽曲に合わせてサンプルの歌詞が動きます
 
@@ -61,7 +57,7 @@ macOS では Player Edition の PKG を開き、確認画面が表示された�
 
 音楽アプリで曲を再生し、ピンの隣にあるプレーヤーメニューから再生元を選びます。Apple Music では、パソコンでサインイン済みのアカウントを使います。Linux では、VLC などの MPRIS 対応アプリで再生すると、最近聴いたアルバムが並びます
 
-![Solar Hours を検索すると目的のジャケットが中央に移動する様子](docs/images/search.gif)
+<p align="center"><img src="docs/images/search.gif" width="100%" alt="Solar Hours を検索すると目的のジャケットが中央に移動する様子"></p>
 
 | 操作 | できること |
 | --- | --- |
@@ -91,7 +87,7 @@ macOS では Player Edition の PKG を開き、確認画面が表示された�
 <details>
 <summary>Bottom とタスクバーの歌詞</summary>
 
-[![Bottom の画面](docs/images/beta9-bottom.png)](https://flapflops3.github.io/Self-Coverflow/?lang=ja&mode=bottom)
+<p align="center"><a href="https://flapflops3.github.io/Self-Coverflow/?lang=ja&amp;mode=bottom"><img src="docs/images/beta9-bottom.png" alt="Bottom の画面"></a></p>
 
 </details>
 

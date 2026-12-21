@@ -1,20 +1,16 @@
 <p align="center"><strong>简体中文</strong>　·　<a href="README.ja.md">日本語</a>　·　<a href="README.md">English</a></p>
 
-# Self Coverflow 唱片架
+<p align="center"><a href="https://flapflops3.github.io/Self-Coverflow/?lang=zh"><img src=".github/try-zh.svg" width="50%" alt="在线试玩唱片架"></a><a href="https://github.com/Flapflops3/Self-Coverflow/releases/tag/v1.0.0-beta.9-p1"><img src=".github/get-zh.svg" width="50%" alt="下载 Beta 9 测试版"></a></p>
 
-<p align="center">
-  <a href="https://flapflops3.github.io/Self-Coverflow/?lang=zh"><img src=".github/try-zh.svg" width="47%" alt="在线试玩唱片架"></a>
-  &#160;
-  <a href="https://github.com/Flapflops3/Self-Coverflow/releases/tag/v1.0.0-beta.9-p1"><img src=".github/get-zh.svg" width="47%" alt="下载 Beta 9 测试版"></a>
-</p>
+[![Self Coverflow 唱片架](.github/live-cover.svg)](https://flapflops3.github.io/Self-Coverflow/?lang=zh)
 
-把专辑封面排在桌面上，左右滑动选唱片，双击播放。想看歌词时，把封面往上一拉
-
-[![在线试玩](docs/images/try-shelf.gif)](https://flapflops3.github.io/Self-Coverflow/?lang=zh)
-
-左右拖动翻看九张唱片，双击试听，上拉封面查看同步示例歌词。在线体验使用原创器乐片段，无需登录
+**Self Coverflow 唱片架** 把专辑封面排在桌面上，左右滑动选唱片，双击播放。想看歌词时，把封面往上一拉
 
 [观看演示 · 从专辑搜索到上拉歌词](https://youtu.be/A26_zEa_ttM) · [查看交互说明书工具 Paperfold](https://github.com/Flapflops3/Paperfold)
+
+<p align="center"><a href="https://flapflops3.github.io/Self-Coverflow/?lang=zh"><img src="docs/images/try-shelf.gif" width="100%" alt="在线试玩"></a></p>
+
+左右拖动翻看九张唱片，双击试听，上拉封面查看同步示例歌词。在线体验使用原创器乐片段，无需登录
 
 ## 下载 Beta 9 测试版
 
@@ -61,7 +57,7 @@ Mac 用户打开「播放器联动版」里的 PKG，首次使用时按系统提
 
 先在音乐软件里播放一首歌，再点图钉旁的播放器菜单，选中正在使用的音源。Apple Music 沿用本机已登录的账号。Linux 用户可以先在 VLC 等支持 MPRIS 的播放器里播放，再翻阅最近听过的专辑
 
-![搜索 Solar Hours 后，目标唱片滚到中央](docs/images/search.gif)
+<p align="center"><img src="docs/images/search.gif" width="100%" alt="搜索 Solar Hours 后，目标唱片滚到中央"></p>
 
 | 想做什么 | 怎么操作 |
 | --- | --- |
@@ -91,7 +87,7 @@ Mac 用户打开「播放器联动版」里的 PKG，首次使用时按系统提
 <details>
 <summary>Bottom 与任务栏歌词</summary>
 
-[![Bottom](docs/images/beta9-bottom.png)](https://flapflops3.github.io/Self-Coverflow/?lang=zh&mode=bottom)
+<p align="center"><a href="https://flapflops3.github.io/Self-Coverflow/?lang=zh&amp;mode=bottom"><img src="docs/images/beta9-bottom.png" alt="Bottom"></a></p>
 
 </details>
 
