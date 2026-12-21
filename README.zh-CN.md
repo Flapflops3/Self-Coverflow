@@ -2,7 +2,7 @@
 
 # Self Coverflow 唱片架
 
-**[Beta 8 稳定版](https://github.com/Flapflops3/Self-Coverflow/releases/tag/v1.0.0-beta.8)** · [Beta 9 测试版](https://github.com/Flapflops3/Self-Coverflow/releases/tag/v1.0.0-beta.9-p1) · [历史版本](https://github.com/Flapflops3/Self-Coverflow/releases)
+**[下载 Beta 9 测试版](https://github.com/Flapflops3/Self-Coverflow/releases/tag/v1.0.0-beta.9-p1)**
 
 把专辑封面排在桌面上，左右滑动选唱片，双击播放。想看歌词时，把封面往上一拉
 
@@ -10,44 +10,31 @@
 
 [观看演示 · 从专辑搜索到上拉歌词](https://youtu.be/A26_zEa_ttM) · [查看交互说明书工具 Paperfold](https://github.com/Flapflops3/Paperfold)
 
-## 下载 Beta 8 稳定版
-
-按系统选择语言，解压 ZIP 后再打开播放器安装程序。Windows 10 请选专用版本
-
-| 系统 | 中文版 | 英文版 |
-| --- | --- | --- |
-| Windows 11 · x64 | [简体中文](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.8/Self-Coverflow-Windows-x64-zh-CN.zip) | [English](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.8/Self-Coverflow-Windows-x64-en.zip) |
-| Windows 10 · x64 | [简体中文](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.8/Self-Coverflow-Beta8-Windows10-x64-zh-CN.zip) | [English](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.8/Self-Coverflow-Beta8-Windows10-x64-en.zip) |
-| macOS · 通用测试版 | [简体中文](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.8/Self-Coverflow-macOS-Universal-Test-zh-CN.zip) | [English](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.8/Self-Coverflow-macOS-Universal-Test-en.zip) |
-| Debian / Ubuntu | [简体中文](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.8/Self-Coverflow-Linux-Debian-zh-CN.zip) | [English](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.8/Self-Coverflow-Linux-Debian-en.zip) |
-
-Windows 安装程序未签名，macOS 测试包未签名且未经 Apple 公证。系统阻止打开时请保留安全设置
-
-## Beta 9 测试版 · 从歌手找到那张唱片
-
-在 Windows 联动版输入歌手名，点歌手建议就能翻看专辑。搜歌名或专辑名时按回车，优先查当前资料库，未命中时再查支持的在线曲库。按 Esc 回到刚才的位置
-
-![搜索建议和封面右上角的入库绿点](docs/images/beta9-search.png)
-
-Apple Music 搜索结果里的绿点表示专辑已在资料库中。按住封面右键 1.5 秒可添加，移除时还需核对专辑并确认。移除会更改账号资料库，可能影响歌单和其他设备
-
 ## 下载 Beta 9 测试版
 
 **[Windows P1 测试版](https://github.com/Flapflops3/Self-Coverflow/releases/tag/v1.0.0-beta.9-p1)** · P1 会按各屏幕的缩放比例调整唱片架，并提前加载封面，减少滚动停止时的闪烁。Windows 11 重建任务栏后，若 Bottom 找不到自己的图标，唱片架会恢复原先的布局
 
-日常使用推荐 [Beta 8 稳定版](https://github.com/Flapflops3/Self-Coverflow/releases/tag/v1.0.0-beta.8)，Windows 10 用户请选名称带 Windows10 的专用包。下表为体验新功能的测试版
+本次 P1 仅更新 Windows，安装程序未签名。macOS 和 Linux 仍使用各自最新的 Beta 9 安装包
 
 按系统和界面语言选一个 ZIP，完整解压后再安装。每个包都带播放器安装程序、交互说明书和两份 PDF
 
 | 系统 | 中文版 | 英文版 | 安装格式 |
 | --- | --- | --- | --- |
 | Windows 10 (1809+) / 11 · x64 · P1 | [简体中文](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.9-p1/Self-Coverflow-Beta9-P1-Windows-x64-zh-CN.zip) | [English](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.9-p1/Self-Coverflow-Beta9-P1-Windows-x64-en.zip) | EXE |
-| macOS · 通用测试版 | [简体中文](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.9/Self-Coverflow-Beta9-macOS-Universal-Test-zh-CN.zip) | [English](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.9/Self-Coverflow-Beta9-macOS-Universal-Test-en.zip) | PKG |
-| Debian / Ubuntu | [简体中文](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.9/Self-Coverflow-Beta9-Linux-Debian-zh-CN.zip) | [English](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.9/Self-Coverflow-Beta9-Linux-Debian-en.zip) | DEB |
+| macOS 13+ · 通用测试版 | [简体中文](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.9-p1/Self-Coverflow-Beta9-macOS-Universal-Test-zh-CN.zip) | [English](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.9-p1/Self-Coverflow-Beta9-macOS-Universal-Test-en.zip) | PKG |
+| Debian / Ubuntu | [简体中文](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.9-p1/Self-Coverflow-Beta9-Linux-Debian-zh-CN.zip) | [English](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.9-p1/Self-Coverflow-Beta9-Linux-Debian-en.zip) | DEB |
 
 **macOS 仅供测试**　支持 macOS 13 及以上的 Intel 和 Apple 芯片 Mac。安装包未签名、未经 Apple 公证。如系统阻止打开，请保留安全设置
 
-[Windows P1 SHA-256](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.9-p1/SHA256SUMS.txt) · [macOS / Linux SHA-256](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.9/SHA256SUMS.txt) · 请选择上表中的安装包，GitHub 自动生成的 Source code 仅含说明资料
+[Windows P1 SHA-256](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.9-p1/SHA256SUMS.txt) · [macOS / Linux SHA-256](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.9-p1/SHA256SUMS-macOS-Linux.txt) · 请选择上表中的安装包，GitHub 自动生成的 Source code 仅含说明资料
+
+## 从歌手找到那张唱片
+
+在 Windows 联动版输入歌手名，点歌手建议就能翻看专辑。搜歌名或专辑名时按回车，优先查当前资料库，未命中时再查支持的在线曲库。按 Esc 回到刚才的位置
+
+![搜索建议和封面右上角的入库绿点](docs/images/beta9-search.png)
+
+Apple Music 搜索结果里的绿点表示专辑已在资料库中。按住封面右键 1.5 秒可添加，移除时还需核对专辑并确认。移除会更改账号资料库，可能影响歌单和其他设备
 
 ## 解压后，应该打开哪个文件？
 

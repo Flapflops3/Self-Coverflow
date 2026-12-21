@@ -4,48 +4,35 @@
 
 **Self Coverflow** puts your albums on a desktop shelf. Scroll until you recognize a cover, double-click to play, then pull up the lyrics. On Windows 11, the whole shelf can tuck into a single taskbar icon
 
-**[Beta 8 · Stable](https://github.com/Flapflops3/Self-Coverflow/releases/tag/v1.0.0-beta.8)**　·　[Beta 9 · Preview](https://github.com/Flapflops3/Self-Coverflow/releases/tag/v1.0.0-beta.9-p1)　·　[Watch the 52-second demo](https://youtu.be/A26_zEa_ttM)　·　[Release notes](https://github.com/Flapflops3/Self-Coverflow/releases/tag/v1.0.0-beta.9-p1)　·　[All versions](https://github.com/Flapflops3/Self-Coverflow/releases)
+**[Download Beta 9 · Preview](https://github.com/Flapflops3/Self-Coverflow/releases/tag/v1.0.0-beta.9-p1)**　·　[Watch the 52-second demo](https://youtu.be/A26_zEa_ttM)
 
 [![Album shelf in the English edition](docs/images/shelf-en.png)](https://youtu.be/A26_zEa_ttM)
 
-## Download Beta 8 stable
-
-Choose your system and language, then extract the ZIP before running the player installer. Windows 10 has its own package
-
-| Desktop | English | 简体中文 |
-| --- | --- | --- |
-| Windows 11 · x64 | [English](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.8/Self-Coverflow-Windows-x64-en.zip) | [简体中文](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.8/Self-Coverflow-Windows-x64-zh-CN.zip) |
-| Windows 10 · x64 | [English](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.8/Self-Coverflow-Beta8-Windows10-x64-en.zip) | [简体中文](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.8/Self-Coverflow-Beta8-Windows10-x64-zh-CN.zip) |
-| macOS · Universal test | [English](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.8/Self-Coverflow-macOS-Universal-Test-en.zip) | [简体中文](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.8/Self-Coverflow-macOS-Universal-Test-zh-CN.zip) |
-| Debian / Ubuntu | [English](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.8/Self-Coverflow-Linux-Debian-en.zip) | [简体中文](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.8/Self-Coverflow-Linux-Debian-zh-CN.zip) |
-
-Windows installers are unsigned. The macOS test package is unsigned and unnotarized. Keep your security settings in place if the system blocks it
-
-## Beta 9 preview · Browse one artist at a time
-
-In Windows Player Edition, type an artist’s name and click the matching suggestion to browse their records. For a song or album, press Enter to check your library first. Supported services search the wider catalog if nothing matches. Press Esc to return to your spot
-
-![Search suggestions and green library dots on album covers](docs/images/beta9-search.png)
-
-In Apple Music search results, a green dot marks an album in your library. Hold the right mouse button on a cover for 1.5 seconds to add it or request removal. Check the album before confirming removal as it can affect playlists and synced devices
-
-## Download Beta 9 preview
+## Download Beta 9
 
 **[Windows P1 · Preview](https://github.com/Flapflops3/Self-Coverflow/releases/tag/v1.0.0-beta.9-p1)** · P1 adjusts the shelf to each display’s scaling and preloads covers to reduce flicker when scrolling stops. If Bottom cannot find its icon after Windows 11 rebuilds the taskbar, the shelf returns to its previous layout
 
-For everyday use, choose [Beta 8 stable](https://github.com/Flapflops3/Self-Coverflow/releases/tag/v1.0.0-beta.8). On Windows 10, use its dedicated Windows10 package. The table below is for testing Beta 9
+Windows installers are unsigned. P1 updates Windows only. The macOS and Linux downloads are unchanged
 
 Pick your operating system and interface language, then extract the ZIP. Each download includes the player installer, an interactive guide and two printable PDFs
 
 | Desktop | English | Chinese | Installer |
 | --- | --- | --- | --- |
 | Windows 10 (1809+) / 11 · x64 · P1 | [English](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.9-p1/Self-Coverflow-Beta9-P1-Windows-x64-en.zip) | [Chinese](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.9-p1/Self-Coverflow-Beta9-P1-Windows-x64-zh-CN.zip) | EXE |
-| macOS · Universal test | [English](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.9/Self-Coverflow-Beta9-macOS-Universal-Test-en.zip) | [Chinese](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.9/Self-Coverflow-Beta9-macOS-Universal-Test-zh-CN.zip) | PKG |
-| Debian / Ubuntu | [English](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.9/Self-Coverflow-Beta9-Linux-Debian-en.zip) | [Chinese](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.9/Self-Coverflow-Beta9-Linux-Debian-zh-CN.zip) | DEB |
+| macOS 13+ · Universal test | [English](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.9-p1/Self-Coverflow-Beta9-macOS-Universal-Test-en.zip) | [Chinese](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.9-p1/Self-Coverflow-Beta9-macOS-Universal-Test-zh-CN.zip) | PKG |
+| Debian / Ubuntu | [English](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.9-p1/Self-Coverflow-Beta9-Linux-Debian-en.zip) | [Chinese](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.9-p1/Self-Coverflow-Beta9-Linux-Debian-zh-CN.zip) | DEB |
 
 **Mac test build** · macOS 13 or later, Intel and Apple silicon. The PKG is unsigned and unnotarized. Keep your security settings in place if macOS blocks it
 
-[Windows P1 SHA-256](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.9-p1/SHA256SUMS.txt) · [macOS / Linux SHA-256](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.9/SHA256SUMS.txt) · Choose a named installer ZIP above. GitHub’s automatic archives contain documentation only
+[Windows P1 SHA-256](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.9-p1/SHA256SUMS.txt) · [macOS / Linux SHA-256](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.9-p1/SHA256SUMS-macOS-Linux.txt) · Choose a named installer ZIP above. GitHub’s automatic archives contain documentation only
+
+## Browse one artist at a time
+
+In Windows Player Edition, type an artist’s name and click the matching suggestion to browse their records. For a song or album, press Enter to check your library first. Supported services search the wider catalog if nothing matches. Press Esc to return to your spot
+
+![Search suggestions and green library dots on album covers](docs/images/beta9-search.png)
+
+In Apple Music search results, a green dot marks an album in your library. Hold the right mouse button on a cover for 1.5 seconds to add it or request removal. Check the album before confirming removal as it can affect playlists and synced devices
 
 ## Which installer do I open?
 
