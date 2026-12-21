@@ -2,7 +2,7 @@
 
 # Self Coverflow 唱片架
 
-**[Beta 8 稳定版](https://github.com/Flapflops3/Self-Coverflow/releases/tag/v1.0.0-beta.8)** · [Beta 9 测试版](https://github.com/Flapflops3/Self-Coverflow/releases/tag/v1.0.0-beta.9) · [历史版本](https://github.com/Flapflops3/Self-Coverflow/releases)
+**[Beta 8 稳定版](https://github.com/Flapflops3/Self-Coverflow/releases/tag/v1.0.0-beta.8)** · [Beta 9 测试版](https://github.com/Flapflops3/Self-Coverflow/releases/tag/v1.0.0-beta.9-p1) · [历史版本](https://github.com/Flapflops3/Self-Coverflow/releases)
 
 把专辑封面排在桌面上，左右滑动选唱片，双击播放。想看歌词时，把封面往上一拉
 
@@ -33,19 +33,21 @@ Apple Music 搜索结果里的绿点表示专辑已在资料库中。按住封�
 
 ## 下载 Beta 9 测试版
 
+**[Windows P1 测试版](https://github.com/Flapflops3/Self-Coverflow/releases/tag/v1.0.0-beta.9-p1)** · P1 会按各屏幕的缩放比例调整唱片架，并提前加载封面，减少滚动停止时的闪烁。Windows 11 重建任务栏后，若 Bottom 找不到自己的图标，唱片架会恢复原先的布局
+
 日常使用推荐 [Beta 8 稳定版](https://github.com/Flapflops3/Self-Coverflow/releases/tag/v1.0.0-beta.8)，Windows 10 用户请选名称带 Windows10 的专用包。下表为体验新功能的测试版
 
 按系统和界面语言选一个 ZIP，完整解压后再安装。每个包都带播放器安装程序、交互说明书和两份 PDF
 
 | 系统 | 中文版 | 英文版 | 安装格式 |
 | --- | --- | --- | --- |
-| Windows 10 / 11 · x64 | [简体中文](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.9/Self-Coverflow-Beta9-Windows-x64-zh-CN.zip) | [English](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.9/Self-Coverflow-Beta9-Windows-x64-en.zip) | EXE |
+| Windows 10 (1809+) / 11 · x64 · P1 | [简体中文](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.9-p1/Self-Coverflow-Beta9-P1-Windows-x64-zh-CN.zip) | [English](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.9-p1/Self-Coverflow-Beta9-P1-Windows-x64-en.zip) | EXE |
 | macOS · 通用测试版 | [简体中文](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.9/Self-Coverflow-Beta9-macOS-Universal-Test-zh-CN.zip) | [English](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.9/Self-Coverflow-Beta9-macOS-Universal-Test-en.zip) | PKG |
 | Debian / Ubuntu | [简体中文](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.9/Self-Coverflow-Beta9-Linux-Debian-zh-CN.zip) | [English](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.9/Self-Coverflow-Beta9-Linux-Debian-en.zip) | DEB |
 
 **macOS 仅供测试**　支持 macOS 13 及以上的 Intel 和 Apple 芯片 Mac。安装包未签名、未经 Apple 公证。如系统阻止打开，请保留安全设置
 
-[下载 SHA-256 校验清单](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.9/SHA256SUMS.txt) · 请选择上表中的安装包，GitHub 自动生成的 Source code 仅含说明资料
+[Windows P1 SHA-256](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.9-p1/SHA256SUMS.txt) · [macOS / Linux SHA-256](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.9/SHA256SUMS.txt) · 请选择上表中的安装包，GitHub 自动生成的 Source code 仅含说明资料
 
 ## 解压后，应该打开哪个文件？
 

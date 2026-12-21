@@ -4,7 +4,7 @@
 
 **Self Coverflow** は、デスクトップにアルバムのジャケットを並べて楽しむ音楽プレーヤーです。左右にスクロールして聴きたい一枚を見つけたら、ダブルクリックで再生。ジャケットを上に引くと歌詞が開きます。Windows 11 では、ジャケットの一覧をタスクバーのアイコン一つにまとめられます
 
-**[Beta 8 安定版](https://github.com/Flapflops3/Self-Coverflow/releases/tag/v1.0.0-beta.8)**　·　[Beta 9 プレビュー版](https://github.com/Flapflops3/Self-Coverflow/releases/tag/v1.0.0-beta.9)　·　[52 秒のデモを見る](https://youtu.be/A26_zEa_ttM)　·　[リリースノート](https://github.com/Flapflops3/Self-Coverflow/releases/tag/v1.0.0-beta.9)　·　[全バージョン](https://github.com/Flapflops3/Self-Coverflow/releases)
+**[Beta 8 安定版](https://github.com/Flapflops3/Self-Coverflow/releases/tag/v1.0.0-beta.8)**　·　[Beta 9 プレビュー版](https://github.com/Flapflops3/Self-Coverflow/releases/tag/v1.0.0-beta.9-p1)　·　[52 秒のデモを見る](https://youtu.be/A26_zEa_ttM)　·　[リリースノート](https://github.com/Flapflops3/Self-Coverflow/releases/tag/v1.0.0-beta.9-p1)　·　[全バージョン](https://github.com/Flapflops3/Self-Coverflow/releases)
 
 [![英語版の画面に並ぶアルバムジャケット](docs/images/shelf-en.png)](https://youtu.be/A26_zEa_ttM)
 
@@ -31,19 +31,21 @@ Apple Music の検索結果では、ライブラリにあるアルバムに緑�
 
 ## Beta 9 プレビュー版をダウンロード
 
+**[Windows P1 プレビュー版](https://github.com/Flapflops3/Self-Coverflow/releases/tag/v1.0.0-beta.9-p1)** · P1 ではディスプレイごとの拡大率に合わせて表示を調整します。ジャケットを先読みし、スクロールが止まったときのちらつきを抑えます。Windows 11 でタスクバーが再起動した後、Bottom がアイコンを見つけられない場合は元のレイアウトに戻ります
+
 普段使いには [Beta 8 安定版](https://github.com/Flapflops3/Self-Coverflow/releases/tag/v1.0.0-beta.8) をおすすめします。Windows 10 の場合はファイル名に `Windows10` が入った専用パッケージを選んでください。下の表は Beta 9 の新機能を試したい方向けです
 
 OS と表示言語に合わせて ZIP ファイルを一つ選び、すべて展開してください。どのパッケージにも、プレーヤーのインストーラー、ページをめくれるガイド、印刷用の PDF 2 点が入っています
 
 | OS | 英語版 | 簡体字中国語版 | インストーラー |
 | --- | --- | --- | --- |
-| Windows 10 / 11 · x64 | [English](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.9/Self-Coverflow-Beta9-Windows-x64-en.zip) | [简体中文](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.9/Self-Coverflow-Beta9-Windows-x64-zh-CN.zip) | EXE |
+| Windows 10 (1809+) / 11 · x64 · P1 | [English](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.9-p1/Self-Coverflow-Beta9-P1-Windows-x64-en.zip) | [简体中文](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.9-p1/Self-Coverflow-Beta9-P1-Windows-x64-zh-CN.zip) | EXE |
 | macOS · ユニバーサルテスト版 | [English](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.9/Self-Coverflow-Beta9-macOS-Universal-Test-en.zip) | [简体中文](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.9/Self-Coverflow-Beta9-macOS-Universal-Test-zh-CN.zip) | PKG |
 | Debian / Ubuntu | [English](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.9/Self-Coverflow-Beta9-Linux-Debian-en.zip) | [简体中文](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.9/Self-Coverflow-Beta9-Linux-Debian-zh-CN.zip) | DEB |
 
 **Mac 用テスト版**　macOS 13 以降で、Intel 搭載 Mac と Apple シリコン搭載 Mac に対応しています。PKG は未署名で、Apple の公証も受けていません。macOS が実行をブロックした場合は、セキュリティ設定を変更しないでください
 
-[SHA-256 チェックサム](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.9/SHA256SUMS.txt)　·　インストールには上の表の ZIP ファイルを使ってください。GitHub が自動生成する「Source code」には説明資料のみが入っています
+[Windows P1 SHA-256](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.9-p1/SHA256SUMS.txt) · [macOS / Linux SHA-256](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.9/SHA256SUMS.txt)　·　インストールには上の表の ZIP ファイルを使ってください。GitHub が自動生成する「Source code」には説明資料のみが入っています
 
 ## 展開後に開くファイル
 

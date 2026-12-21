@@ -4,7 +4,7 @@
 
 **Self Coverflow** puts your albums on a desktop shelf. Scroll until you recognize a cover, double-click to play, then pull up the lyrics. On Windows 11, the whole shelf can tuck into a single taskbar icon
 
-**[Beta 8 · Stable](https://github.com/Flapflops3/Self-Coverflow/releases/tag/v1.0.0-beta.8)**　·　[Beta 9 · Preview](https://github.com/Flapflops3/Self-Coverflow/releases/tag/v1.0.0-beta.9)　·　[Watch the 52-second demo](https://youtu.be/A26_zEa_ttM)　·　[Release notes](https://github.com/Flapflops3/Self-Coverflow/releases/tag/v1.0.0-beta.9)　·　[All versions](https://github.com/Flapflops3/Self-Coverflow/releases)
+**[Beta 8 · Stable](https://github.com/Flapflops3/Self-Coverflow/releases/tag/v1.0.0-beta.8)**　·　[Beta 9 · Preview](https://github.com/Flapflops3/Self-Coverflow/releases/tag/v1.0.0-beta.9-p1)　·　[Watch the 52-second demo](https://youtu.be/A26_zEa_ttM)　·　[Release notes](https://github.com/Flapflops3/Self-Coverflow/releases/tag/v1.0.0-beta.9-p1)　·　[All versions](https://github.com/Flapflops3/Self-Coverflow/releases)
 
 [![Album shelf in the English edition](docs/images/shelf-en.png)](https://youtu.be/A26_zEa_ttM)
 
@@ -31,19 +31,21 @@ In Apple Music search results, a green dot marks an album in your library. Hold 
 
 ## Download Beta 9 preview
 
+**[Windows P1 · Preview](https://github.com/Flapflops3/Self-Coverflow/releases/tag/v1.0.0-beta.9-p1)** · P1 adjusts the shelf to each display’s scaling and preloads covers to reduce flicker when scrolling stops. If Bottom cannot find its icon after Windows 11 rebuilds the taskbar, the shelf returns to its previous layout
+
 For everyday use, choose [Beta 8 stable](https://github.com/Flapflops3/Self-Coverflow/releases/tag/v1.0.0-beta.8). On Windows 10, use its dedicated Windows10 package. The table below is for testing Beta 9
 
 Pick your operating system and interface language, then extract the ZIP. Each download includes the player installer, an interactive guide and two printable PDFs
 
 | Desktop | English | Chinese | Installer |
 | --- | --- | --- | --- |
-| Windows 10 / 11 · x64 | [English](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.9/Self-Coverflow-Beta9-Windows-x64-en.zip) | [Chinese](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.9/Self-Coverflow-Beta9-Windows-x64-zh-CN.zip) | EXE |
+| Windows 10 (1809+) / 11 · x64 · P1 | [English](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.9-p1/Self-Coverflow-Beta9-P1-Windows-x64-en.zip) | [Chinese](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.9-p1/Self-Coverflow-Beta9-P1-Windows-x64-zh-CN.zip) | EXE |
 | macOS · Universal test | [English](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.9/Self-Coverflow-Beta9-macOS-Universal-Test-en.zip) | [Chinese](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.9/Self-Coverflow-Beta9-macOS-Universal-Test-zh-CN.zip) | PKG |
 | Debian / Ubuntu | [English](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.9/Self-Coverflow-Beta9-Linux-Debian-en.zip) | [Chinese](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.9/Self-Coverflow-Beta9-Linux-Debian-zh-CN.zip) | DEB |
 
 **Mac test build** · macOS 13 or later, Intel and Apple silicon. The PKG is unsigned and unnotarized. Keep your security settings in place if macOS blocks it
 
-[SHA-256 checksums](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.9/SHA256SUMS.txt) · Choose a named installer ZIP above. GitHub’s automatic archives contain documentation only
+[Windows P1 SHA-256](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.9-p1/SHA256SUMS.txt) · [macOS / Linux SHA-256](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.9/SHA256SUMS.txt) · Choose a named installer ZIP above. GitHub’s automatic archives contain documentation only
 
 ## Which installer do I open?
 
