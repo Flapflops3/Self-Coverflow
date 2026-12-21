@@ -2,7 +2,11 @@
 
 # Self Coverflow 唱片架
 
-**[在线试玩](https://flapflops3.github.io/Self-Coverflow/?lang=zh)**　·　**[下载 Beta 9 测试版](https://github.com/Flapflops3/Self-Coverflow/releases/tag/v1.0.0-beta.9-p1)**
+<p align="center">
+  <a href="https://flapflops3.github.io/Self-Coverflow/?lang=zh"><img src=".github/try-zh.svg" width="47%" alt="在线试玩唱片架"></a>
+  &#160;
+  <a href="https://github.com/Flapflops3/Self-Coverflow/releases/tag/v1.0.0-beta.9-p1"><img src=".github/get-zh.svg" width="47%" alt="下载 Beta 9 测试版"></a>
+</p>
 
 把专辑封面排在桌面上，左右滑动选唱片，双击播放。想看歌词时，把封面往上一拉
 

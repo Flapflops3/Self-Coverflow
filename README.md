@@ -1,10 +1,16 @@
 <p align="center"><a href="README.zh-CN.md">简体中文</a>　·　<a href="README.ja.md">日本語</a>　·　<strong>English</strong></p>
 
+<p align="center">
+  <a href="https://flapflops3.github.io/Self-Coverflow/?lang=en"><img src=".github/try-en.svg" width="47%" alt="Try the live player"></a>
+  &#160;
+  <a href="https://github.com/Flapflops3/Self-Coverflow/releases/tag/v1.0.0-beta.9-p1"><img src=".github/get-en.svg" width="47%" alt="Download Beta 9"></a>
+</p>
+
 [![Self Coverflow · A vinyl record wearing headphones](.github/live-cover.svg)](https://flapflops3.github.io/Self-Coverflow/?lang=en)
 
 **Self Coverflow** puts your albums on a desktop shelf. Scroll until you recognize a cover, double-click to play, then pull up the lyrics. On Windows 11, the whole shelf can tuck into a single taskbar icon
 
-**[Try the player](https://flapflops3.github.io/Self-Coverflow/?lang=en)**　·　**[Download Beta 9 · Preview](https://github.com/Flapflops3/Self-Coverflow/releases/tag/v1.0.0-beta.9-p1)**　·　[Watch the 52-second demo](https://youtu.be/A26_zEa_ttM)
+[Watch the 52-second demo](https://youtu.be/A26_zEa_ttM)
 
 [![Try the player](docs/images/try-shelf.gif)](https://flapflops3.github.io/Self-Coverflow/?lang=en)
 

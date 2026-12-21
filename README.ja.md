@@ -1,10 +1,16 @@
 <p align="center"><a href="README.zh-CN.md">简体中文</a>　·　<strong>日本語</strong>　·　<a href="README.md">English</a></p>
 
+<p align="center">
+  <a href="https://flapflops3.github.io/Self-Coverflow/?lang=ja"><img src=".github/try-ja.svg" width="47%" alt="ブラウザで試聴"></a>
+  &#160;
+  <a href="https://github.com/Flapflops3/Self-Coverflow/releases/tag/v1.0.0-beta.9-p1"><img src=".github/get-ja.svg" width="47%" alt="Beta 9 を入手"></a>
+</p>
+
 [![Self Coverflow · ヘッドホンをつけたレコード](.github/live-cover.svg)](https://flapflops3.github.io/Self-Coverflow/?lang=ja)
 
 **Self Coverflow** は、デスクトップにアルバムのジャケットを並べて楽しむ音楽プレーヤーです。左右にスクロールして聴きたい一枚を見つけたら、ダブルクリックで再生。ジャケットを上に引くと歌詞が開きます。Windows 11 では、ジャケットの一覧をタスクバーのアイコン一つにまとめられます
 
-**[ブラウザで試す](https://flapflops3.github.io/Self-Coverflow/?lang=ja)**　·　**[Beta 9 プレビュー版をダウンロード](https://github.com/Flapflops3/Self-Coverflow/releases/tag/v1.0.0-beta.9-p1)**　·　[52 秒のデモを見る](https://youtu.be/A26_zEa_ttM)
+[52 秒のデモを見る](https://youtu.be/A26_zEa_ttM)
 
 [![ブラウザで試す](docs/images/try-shelf.gif)](https://flapflops3.github.io/Self-Coverflow/?lang=ja)
 
