@@ -1,6 +1,6 @@
 <p align="center"><strong>简体中文</strong>　·　<a href="README.ja.md">日本語</a>　·　<a href="README.md">English</a></p>
 
-<p align="center"><a href="https://flapflops3.github.io/Self-Coverflow/?lang=zh"><img src=".github/try-zh.svg" width="50%" alt="在线试玩唱片架"></a><a href="https://github.com/Flapflops3/Self-Coverflow/releases/tag/v1.0.0-beta.9-p1"><img src=".github/get-zh.svg" width="50%" alt="下载 Beta 9 测试版"></a></p>
+<p align="center"><a href="https://flapflops3.github.io/Self-Coverflow/?lang=zh"><img src=".github/try-zh.svg" width="50%" alt="在线试玩唱片架"></a><a href="https://github.com/Flapflops3/Self-Coverflow/releases/tag/v1.0.0-beta.9-p2"><img src=".github/get-zh.svg" width="50%" alt="下载 Beta 9 测试版"></a></p>
 
 [![Self Coverflow 唱片架](.github/live-cover.svg)](https://flapflops3.github.io/Self-Coverflow/?lang=zh)
 
@@ -14,21 +14,21 @@
 
 ## 下载 Beta 9 测试版
 
-**[Windows P1 测试版](https://github.com/Flapflops3/Self-Coverflow/releases/tag/v1.0.0-beta.9-p1)** · P1 会按各屏幕的缩放比例调整唱片架，并提前加载封面，减少滚动停止时的闪烁。Windows 11 重建任务栏后，若 Bottom 找不到自己的图标，唱片架会恢复原先的布局
+**[Windows P2 测试版](https://github.com/Flapflops3/Self-Coverflow/releases/tag/v1.0.0-beta.9-p2)** · 搜索本地资料库时，封面不再显示绿点。切到在线曲库，仍能一眼看出哪些专辑已经入库
 
-本次 P1 仅更新 Windows，安装程序未签名。macOS 和 Linux 仍使用各自最新的 Beta 9 安装包
+本次 P2 仅更新 Windows，安装程序未签名。macOS 和 Linux 仍使用各自最新的 Beta 9 安装包
 
 按系统和界面语言选一个 ZIP，完整解压后再安装。每个包都带播放器安装程序、交互说明书和两份 PDF
 
 | 系统 | 中文版 | 英文版 | 安装格式 |
 | --- | --- | --- | --- |
-| Windows 10 (1809+) / 11 · x64 · P1 | [简体中文](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.9-p1/Self-Coverflow-Beta9-P1-Windows-x64-zh-CN.zip) | [English](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.9-p1/Self-Coverflow-Beta9-P1-Windows-x64-en.zip) | EXE |
-| macOS 13+ · 通用测试版 | [简体中文](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.9-p1/Self-Coverflow-Beta9-macOS-Universal-Test-zh-CN.zip) | [English](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.9-p1/Self-Coverflow-Beta9-macOS-Universal-Test-en.zip) | PKG |
-| Debian / Ubuntu | [简体中文](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.9-p1/Self-Coverflow-Beta9-Linux-Debian-zh-CN.zip) | [English](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.9-p1/Self-Coverflow-Beta9-Linux-Debian-en.zip) | DEB |
+| Windows 10 (1809+) / 11 · x64 · P2 | [简体中文](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.9-p2/Self-Coverflow-Beta9-P2-Windows-x64-zh-CN.zip) | [English](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.9-p2/Self-Coverflow-Beta9-P2-Windows-x64-en.zip) | EXE |
+| macOS 13+ · 通用测试版 | [简体中文](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.9-p2/Self-Coverflow-Beta9-macOS-Universal-Test-zh-CN.zip) | [English](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.9-p2/Self-Coverflow-Beta9-macOS-Universal-Test-en.zip) | PKG |
+| Debian / Ubuntu | [简体中文](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.9-p2/Self-Coverflow-Beta9-Linux-Debian-zh-CN.zip) | [English](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.9-p2/Self-Coverflow-Beta9-Linux-Debian-en.zip) | DEB |
 
 **macOS 仅供测试**　支持 macOS 13 及以上的 Intel 和 Apple 芯片 Mac。安装包未签名、未经 Apple 公证。如系统阻止打开，请保留安全设置
 
-[Windows P1 SHA-256](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.9-p1/SHA256SUMS.txt) · [macOS / Linux SHA-256](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.9-p1/SHA256SUMS-macOS-Linux.txt) · 请选择上表中的安装包，GitHub 自动生成的 Source code 仅含说明资料
+[Windows P2 SHA-256](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.9-p2/SHA256SUMS.txt) · [macOS / Linux SHA-256](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.9-p2/SHA256SUMS-macOS-Linux.txt) · 请选择上表中的安装包，GitHub 自动生成的 Source code 仅含说明资料
 
 ## 从歌手找到那张唱片
 
@@ -36,7 +36,7 @@
 
 ![搜索建议和封面右上角的入库绿点](docs/images/beta9-search.png)
 
-Apple Music 搜索结果里的绿点表示专辑已在资料库中。按住封面右键 1.5 秒可添加，移除时还需核对专辑并确认。移除会更改账号资料库，可能影响歌单和其他设备
+在 Apple Music 在线曲库中，绿点表示专辑已加入资料库，无需另行标为喜欢。按住封面右键 1.5 秒可添加，移除时还需核对专辑并确认。移除会更改账号资料库，可能影响歌单和其他设备
 
 ## 解压后，应该打开哪个文件？
 

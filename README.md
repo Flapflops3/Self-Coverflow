@@ -1,6 +1,6 @@
 <p align="center"><a href="README.zh-CN.md">简体中文</a>　·　<a href="README.ja.md">日本語</a>　·　<strong>English</strong></p>
 
-<p align="center"><a href="https://flapflops3.github.io/Self-Coverflow/?lang=en"><img src=".github/try-en.svg" width="50%" alt="Try the live player"></a><a href="https://github.com/Flapflops3/Self-Coverflow/releases/tag/v1.0.0-beta.9-p1"><img src=".github/get-en.svg" width="50%" alt="Download Beta 9"></a></p>
+<p align="center"><a href="https://flapflops3.github.io/Self-Coverflow/?lang=en"><img src=".github/try-en.svg" width="50%" alt="Try the live player"></a><a href="https://github.com/Flapflops3/Self-Coverflow/releases/tag/v1.0.0-beta.9-p2"><img src=".github/get-en.svg" width="50%" alt="Download Beta 9"></a></p>
 
 [![Self Coverflow · A vinyl record wearing headphones](.github/live-cover.svg)](https://flapflops3.github.io/Self-Coverflow/?lang=en)
 
@@ -14,21 +14,21 @@ Drag through nine records, double-click to play a sample and pull a cover up to 
 
 ## Download Beta 9
 
-**[Windows P1 · Preview](https://github.com/Flapflops3/Self-Coverflow/releases/tag/v1.0.0-beta.9-p1)** · P1 adjusts the shelf to each display’s scaling and preloads covers to reduce flicker when scrolling stops. If Bottom cannot find its icon after Windows 11 rebuilds the taskbar, the shelf returns to its previous layout
+**[Windows P2 · Preview](https://github.com/Flapflops3/Self-Coverflow/releases/tag/v1.0.0-beta.9-p2)** · Search your library without a row of green dots. In online results, a dot still tells you which albums you’ve saved
 
-Windows installers are unsigned. P1 updates Windows only. The macOS and Linux downloads are unchanged
+Windows installers are unsigned. P2 updates Windows only. The macOS and Linux downloads are unchanged
 
 Pick your operating system and interface language, then extract the ZIP. Each download includes the player installer, an interactive guide and two printable PDFs
 
 | Desktop | English | Chinese | Installer |
 | --- | --- | --- | --- |
-| Windows 10 (1809+) / 11 · x64 · P1 | [English](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.9-p1/Self-Coverflow-Beta9-P1-Windows-x64-en.zip) | [Chinese](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.9-p1/Self-Coverflow-Beta9-P1-Windows-x64-zh-CN.zip) | EXE |
-| macOS 13+ · Universal test | [English](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.9-p1/Self-Coverflow-Beta9-macOS-Universal-Test-en.zip) | [Chinese](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.9-p1/Self-Coverflow-Beta9-macOS-Universal-Test-zh-CN.zip) | PKG |
-| Debian / Ubuntu | [English](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.9-p1/Self-Coverflow-Beta9-Linux-Debian-en.zip) | [Chinese](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.9-p1/Self-Coverflow-Beta9-Linux-Debian-zh-CN.zip) | DEB |
+| Windows 10 (1809+) / 11 · x64 · P2 | [English](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.9-p2/Self-Coverflow-Beta9-P2-Windows-x64-en.zip) | [Chinese](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.9-p2/Self-Coverflow-Beta9-P2-Windows-x64-zh-CN.zip) | EXE |
+| macOS 13+ · Universal test | [English](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.9-p2/Self-Coverflow-Beta9-macOS-Universal-Test-en.zip) | [Chinese](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.9-p2/Self-Coverflow-Beta9-macOS-Universal-Test-zh-CN.zip) | PKG |
+| Debian / Ubuntu | [English](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.9-p2/Self-Coverflow-Beta9-Linux-Debian-en.zip) | [Chinese](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.9-p2/Self-Coverflow-Beta9-Linux-Debian-zh-CN.zip) | DEB |
 
 **Mac test build** · macOS 13 or later, Intel and Apple silicon. The PKG is unsigned and unnotarized. Keep your security settings in place if macOS blocks it
 
-[Windows P1 SHA-256](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.9-p1/SHA256SUMS.txt) · [macOS / Linux SHA-256](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.9-p1/SHA256SUMS-macOS-Linux.txt) · Choose a named installer ZIP above. GitHub’s automatic archives contain documentation only
+[Windows P2 SHA-256](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.9-p2/SHA256SUMS.txt) · [macOS / Linux SHA-256](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.9-p2/SHA256SUMS-macOS-Linux.txt) · Choose a named installer ZIP above. GitHub’s automatic archives contain documentation only
 
 ## Browse one artist at a time
 
@@ -36,7 +36,7 @@ In Windows Player Edition, type an artist’s name and click the matching sugges
 
 ![Search suggestions and green library dots on album covers](docs/images/beta9-search.png)
 
-In Apple Music search results, a green dot marks an album in your library. Hold the right mouse button on a cover for 1.5 seconds to add it or request removal. Check the album before confirming removal as it can affect playlists and synced devices
+In Apple Music, a green dot in online results means the album is in your library, even if you haven’t marked it as a favorite. Hold the right mouse button on a cover for 1.5 seconds to add it or request removal. Check the album before confirming removal as it can affect playlists and synced devices
 
 ## Which installer do I open?
 
