@@ -1,6 +1,6 @@
 <p align="center"><a href="README.zh-CN.md">简体中文</a>　·　<strong>日本語</strong>　·　<a href="README.md">English</a></p>
 
-<p align="center"><a href="https://flapflops3.github.io/Self-Coverflow/?lang=ja"><img src=".github/try-ja.svg" width="50%" alt="ブラウザで試聴"></a><a href="https://github.com/Flapflops3/Self-Coverflow/releases/tag/v1.0.0-beta.9-p2"><img src=".github/get-ja.svg" width="50%" alt="Beta 9 を入手"></a></p>
+<p align="center"><a href="https://flapflops3.github.io/Self-Coverflow/?lang=ja"><img src=".github/try-ja.svg" width="50%" alt="ブラウザで試聴"></a><a href="https://github.com/Flapflops3/Self-Coverflow/releases/tag/v1.0.0-beta.9-p3"><img src=".github/get-ja.svg" width="50%" alt="Beta 9 を入手"></a></p>
 
 [![Self Coverflow · ヘッドホンをつけたレコード](.github/live-cover.svg)](https://flapflops3.github.io/Self-Coverflow/?lang=ja)
 
@@ -14,21 +14,21 @@
 
 ## Beta 9 プレビュー版をダウンロード
 
-**[Windows P2 プレビュー版](https://github.com/Flapflops3/Self-Coverflow/releases/tag/v1.0.0-beta.9-p2)** · ライブラリ内を検索したときは、ジャケットの緑の点を非表示にしました。オンライン検索では、保存済みのアルバムに引き続き緑の点が付きます
+**[Windows P3 プレビュー版](https://github.com/Flapflops3/Self-Coverflow/releases/tag/v1.0.0-beta.9-p3)** · 検索結果から再生し、ほかのジャケットをめくってから約 2.5 秒待つと、1 曲リピート中でも再生中のアルバムに戻ります。歌詞ウィンドウのピンに黒い枠が付く問題も修正しました
 
-P2 の更新は Windows 版のみです。Windows のインストーラーは未署名です。macOS 版と Linux 版は従来の Beta 9 と同じです
+P3 の更新は Windows 版のみです。Windows のインストーラーは未署名です。macOS 版と Linux 版は従来の Beta 9 と同じです
 
 OS と表示言語に合わせて ZIP ファイルを一つ選び、すべて展開してください。どのパッケージにも、プレーヤーのインストーラー、ページをめくれるガイド、印刷用の PDF 2 点が入っています
 
 | OS | 英語版 | 簡体字中国語版 | インストーラー |
 | --- | --- | --- | --- |
-| Windows 10 (1809+) / 11 · x64 · P2 | [English](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.9-p2/Self-Coverflow-Beta9-P2-Windows-x64-en.zip) | [简体中文](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.9-p2/Self-Coverflow-Beta9-P2-Windows-x64-zh-CN.zip) | EXE |
-| macOS 13+ · ユニバーサルテスト版 | [English](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.9-p2/Self-Coverflow-Beta9-macOS-Universal-Test-en.zip) | [简体中文](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.9-p2/Self-Coverflow-Beta9-macOS-Universal-Test-zh-CN.zip) | PKG |
-| Debian / Ubuntu | [English](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.9-p2/Self-Coverflow-Beta9-Linux-Debian-en.zip) | [简体中文](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.9-p2/Self-Coverflow-Beta9-Linux-Debian-zh-CN.zip) | DEB |
+| Windows 10 (1809+) / 11 · x64 · P3 | [English](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.9-p3/Self-Coverflow-Beta9-P3-Windows-x64-en.zip) | [简体中文](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.9-p3/Self-Coverflow-Beta9-P3-Windows-x64-zh-CN.zip) | EXE |
+| macOS 13+ · ユニバーサルテスト版 | [English](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.9-p3/Self-Coverflow-Beta9-macOS-Universal-Test-en.zip) | [简体中文](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.9-p3/Self-Coverflow-Beta9-macOS-Universal-Test-zh-CN.zip) | PKG |
+| Debian / Ubuntu | [English](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.9-p3/Self-Coverflow-Beta9-Linux-Debian-en.zip) | [简体中文](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.9-p3/Self-Coverflow-Beta9-Linux-Debian-zh-CN.zip) | DEB |
 
 **Mac 用テスト版**　macOS 13 以降で、Intel 搭載 Mac と Apple シリコン搭載 Mac に対応しています。PKG は未署名で、Apple の公証も受けていません。macOS が実行をブロックした場合は、セキュリティ設定を変更しないでください
 
-[Windows P2 SHA-256](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.9-p2/SHA256SUMS.txt) · [macOS / Linux SHA-256](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.9-p2/SHA256SUMS-macOS-Linux.txt)　·　インストールには上の表の ZIP ファイルを使ってください。GitHub が自動生成する「Source code」には説明資料のみが入っています
+[Windows P3 SHA-256](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.9-p3/SHA256SUMS.txt) · [macOS / Linux SHA-256](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.9-p3/SHA256SUMS-macOS-Linux.txt)　·　インストールには上の表の ZIP ファイルを使ってください。GitHub が自動生成する「Source code」には説明資料のみが入っています
 
 ## アーティストごとにアルバムを探す
 

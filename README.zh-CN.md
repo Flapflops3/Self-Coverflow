@@ -1,6 +1,6 @@
 <p align="center"><strong>简体中文</strong>　·　<a href="README.ja.md">日本語</a>　·　<a href="README.md">English</a></p>
 
-<p align="center"><a href="https://flapflops3.github.io/Self-Coverflow/?lang=zh"><img src=".github/try-zh.svg" width="50%" alt="在线试玩唱片架"></a><a href="https://github.com/Flapflops3/Self-Coverflow/releases/tag/v1.0.0-beta.9-p2"><img src=".github/get-zh.svg" width="50%" alt="下载 Beta 9 测试版"></a></p>
+<p align="center"><a href="https://flapflops3.github.io/Self-Coverflow/?lang=zh"><img src=".github/try-zh.svg" width="50%" alt="在线试玩唱片架"></a><a href="https://github.com/Flapflops3/Self-Coverflow/releases/tag/v1.0.0-beta.9-p3"><img src=".github/get-zh.svg" width="50%" alt="下载 Beta 9 测试版"></a></p>
 
 [![Self Coverflow 唱片架](.github/live-cover.svg)](https://flapflops3.github.io/Self-Coverflow/?lang=zh)
 
@@ -14,21 +14,21 @@
 
 ## 下载 Beta 9 测试版
 
-**[Windows P2 测试版](https://github.com/Flapflops3/Self-Coverflow/releases/tag/v1.0.0-beta.9-p2)** · 搜索本地资料库时，封面不再显示绿点。切到在线曲库，仍能一眼看出哪些专辑已经入库
+**[Windows P3 测试版](https://github.com/Flapflops3/Self-Coverflow/releases/tag/v1.0.0-beta.9-p3)** · 从搜索结果开始播放后，翻看其他唱片再停下约 2.5 秒，唱片架会滚回正在播放的专辑。单曲循环时也能回正。歌词栏图钉的黑框已修复
 
-本次 P2 仅更新 Windows，安装程序未签名。macOS 和 Linux 仍使用各自最新的 Beta 9 安装包
+本次 P3 仅更新 Windows，安装程序未签名。macOS 和 Linux 仍使用各自最新的 Beta 9 安装包
 
 按系统和界面语言选一个 ZIP，完整解压后再安装。每个包都带播放器安装程序、交互说明书和两份 PDF
 
 | 系统 | 中文版 | 英文版 | 安装格式 |
 | --- | --- | --- | --- |
-| Windows 10 (1809+) / 11 · x64 · P2 | [简体中文](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.9-p2/Self-Coverflow-Beta9-P2-Windows-x64-zh-CN.zip) | [English](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.9-p2/Self-Coverflow-Beta9-P2-Windows-x64-en.zip) | EXE |
-| macOS 13+ · 通用测试版 | [简体中文](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.9-p2/Self-Coverflow-Beta9-macOS-Universal-Test-zh-CN.zip) | [English](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.9-p2/Self-Coverflow-Beta9-macOS-Universal-Test-en.zip) | PKG |
-| Debian / Ubuntu | [简体中文](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.9-p2/Self-Coverflow-Beta9-Linux-Debian-zh-CN.zip) | [English](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.9-p2/Self-Coverflow-Beta9-Linux-Debian-en.zip) | DEB |
+| Windows 10 (1809+) / 11 · x64 · P3 | [简体中文](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.9-p3/Self-Coverflow-Beta9-P3-Windows-x64-zh-CN.zip) | [English](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.9-p3/Self-Coverflow-Beta9-P3-Windows-x64-en.zip) | EXE |
+| macOS 13+ · 通用测试版 | [简体中文](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.9-p3/Self-Coverflow-Beta9-macOS-Universal-Test-zh-CN.zip) | [English](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.9-p3/Self-Coverflow-Beta9-macOS-Universal-Test-en.zip) | PKG |
+| Debian / Ubuntu | [简体中文](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.9-p3/Self-Coverflow-Beta9-Linux-Debian-zh-CN.zip) | [English](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.9-p3/Self-Coverflow-Beta9-Linux-Debian-en.zip) | DEB |
 
 **macOS 仅供测试**　支持 macOS 13 及以上的 Intel 和 Apple 芯片 Mac。安装包未签名、未经 Apple 公证。如系统阻止打开，请保留安全设置
 
-[Windows P2 SHA-256](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.9-p2/SHA256SUMS.txt) · [macOS / Linux SHA-256](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.9-p2/SHA256SUMS-macOS-Linux.txt) · 请选择上表中的安装包，GitHub 自动生成的 Source code 仅含说明资料
+[Windows P3 SHA-256](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.9-p3/SHA256SUMS.txt) · [macOS / Linux SHA-256](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.9-p3/SHA256SUMS-macOS-Linux.txt) · 请选择上表中的安装包，GitHub 自动生成的 Source code 仅含说明资料
 
 ## 从歌手找到那张唱片
 

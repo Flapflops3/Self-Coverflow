@@ -1,6 +1,6 @@
 <p align="center"><a href="README.zh-CN.md">简体中文</a>　·　<a href="README.ja.md">日本語</a>　·　<strong>English</strong></p>
 
-<p align="center"><a href="https://flapflops3.github.io/Self-Coverflow/?lang=en"><img src=".github/try-en.svg" width="50%" alt="Try the live player"></a><a href="https://github.com/Flapflops3/Self-Coverflow/releases/tag/v1.0.0-beta.9-p2"><img src=".github/get-en.svg" width="50%" alt="Download Beta 9"></a></p>
+<p align="center"><a href="https://flapflops3.github.io/Self-Coverflow/?lang=en"><img src=".github/try-en.svg" width="50%" alt="Try the live player"></a><a href="https://github.com/Flapflops3/Self-Coverflow/releases/tag/v1.0.0-beta.9-p3"><img src=".github/get-en.svg" width="50%" alt="Download Beta 9"></a></p>
 
 [![Self Coverflow · A vinyl record wearing headphones](.github/live-cover.svg)](https://flapflops3.github.io/Self-Coverflow/?lang=en)
 
@@ -14,21 +14,21 @@ Drag through nine records, double-click to play a sample and pull a cover up to 
 
 ## Download Beta 9
 
-**[Windows P2 · Preview](https://github.com/Flapflops3/Self-Coverflow/releases/tag/v1.0.0-beta.9-p2)** · Search your library without a row of green dots. In online results, a dot still tells you which albums you’ve saved
+**[Windows P3 · Preview](https://github.com/Flapflops3/Self-Coverflow/releases/tag/v1.0.0-beta.9-p3)** · After you play a search result and browse other covers, the shelf rolls back to the playing album, even on repeat. The black frame around the lyrics pin is gone
 
-Windows installers are unsigned. P2 updates Windows only. The macOS and Linux downloads are unchanged
+Windows installers are unsigned. P3 updates Windows only. The macOS and Linux downloads are unchanged
 
 Pick your operating system and interface language, then extract the ZIP. Each download includes the player installer, an interactive guide and two printable PDFs
 
 | Desktop | English | Chinese | Installer |
 | --- | --- | --- | --- |
-| Windows 10 (1809+) / 11 · x64 · P2 | [English](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.9-p2/Self-Coverflow-Beta9-P2-Windows-x64-en.zip) | [Chinese](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.9-p2/Self-Coverflow-Beta9-P2-Windows-x64-zh-CN.zip) | EXE |
-| macOS 13+ · Universal test | [English](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.9-p2/Self-Coverflow-Beta9-macOS-Universal-Test-en.zip) | [Chinese](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.9-p2/Self-Coverflow-Beta9-macOS-Universal-Test-zh-CN.zip) | PKG |
-| Debian / Ubuntu | [English](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.9-p2/Self-Coverflow-Beta9-Linux-Debian-en.zip) | [Chinese](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.9-p2/Self-Coverflow-Beta9-Linux-Debian-zh-CN.zip) | DEB |
+| Windows 10 (1809+) / 11 · x64 · P3 | [English](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.9-p3/Self-Coverflow-Beta9-P3-Windows-x64-en.zip) | [Chinese](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.9-p3/Self-Coverflow-Beta9-P3-Windows-x64-zh-CN.zip) | EXE |
+| macOS 13+ · Universal test | [English](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.9-p3/Self-Coverflow-Beta9-macOS-Universal-Test-en.zip) | [Chinese](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.9-p3/Self-Coverflow-Beta9-macOS-Universal-Test-zh-CN.zip) | PKG |
+| Debian / Ubuntu | [English](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.9-p3/Self-Coverflow-Beta9-Linux-Debian-en.zip) | [Chinese](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.9-p3/Self-Coverflow-Beta9-Linux-Debian-zh-CN.zip) | DEB |
 
 **Mac test build** · macOS 13 or later, Intel and Apple silicon. The PKG is unsigned and unnotarized. Keep your security settings in place if macOS blocks it
 
-[Windows P2 SHA-256](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.9-p2/SHA256SUMS.txt) · [macOS / Linux SHA-256](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.9-p2/SHA256SUMS-macOS-Linux.txt) · Choose a named installer ZIP above. GitHub’s automatic archives contain documentation only
+[Windows P3 SHA-256](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.9-p3/SHA256SUMS.txt) · [macOS / Linux SHA-256](https://github.com/Flapflops3/Self-Coverflow/releases/download/v1.0.0-beta.9-p3/SHA256SUMS-macOS-Linux.txt) · Choose a named installer ZIP above. GitHub’s automatic archives contain documentation only
 
 ## Browse one artist at a time
 
